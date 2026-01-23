@@ -1,91 +1,65 @@
--- 1. Create the Database
-CREATE DATABASE IF NOT EXISTS snkh_hall_db;
+DROP DATABASE IF EXISTS snkh_hall_db;
+CREATE DATABASE snkh_hall_db;
 USE snkh_hall_db;
 
--- 2. Create Users Table (Stores both Students and Admins)
--- We use a 'role' column to differentiate between them.
+-- 1. USERS TABLE
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    university_id VARCHAR(20) NOT NULL UNIQUE, -- e.g., '1804055' (Student ID) or 'ADMIN01'
+    university_id VARCHAR(20) NOT NULL UNIQUE,
     full_name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL, -- In a real app, this should be hashed (e.g., bcrypt)
-    department VARCHAR(50), -- e.g., 'CSE', 'EEE'
-    batch VARCHAR(10),      -- e.g., '2021'
-    cgpa DECIMAL(3, 2),     -- Useful for merit-based allocation
+    email VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    department VARCHAR(50),
+    batch VARCHAR(10),
+    cgpa DECIMAL(3, 2),
+    result_pdf VARCHAR(255),
     role ENUM('student', 'admin') DEFAULT 'student',
+    group_id INT DEFAULT NULL
+);
+
+-- 2. GROUPS TABLE
+CREATE TABLE `groups` (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    group_code VARCHAR(20) NOT NULL UNIQUE,
+    leader_id INT NOT NULL,
+    batch VARCHAR(10),
+    is_locked BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Create Rooms Table
--- Tracks the physical rooms and their capacity.
+-- 3. ROOMS TABLE
 CREATE TABLE rooms (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    room_number VARCHAR(10) NOT NULL UNIQUE, -- e.g., '304', '401-A'
+    room_number VARCHAR(10) NOT NULL UNIQUE,
     floor INT NOT NULL,
-    capacity INT NOT NULL DEFAULT 4, -- Standard room capacity (e.g., 4 students)
-    current_occupancy INT DEFAULT 0, -- How many students are currently inside
+    capacity INT NOT NULL DEFAULT 4,
+    current_occupancy INT DEFAULT 0,
     status ENUM('available', 'full', 'maintenance') DEFAULT 'available'
 );
 
--- 4. Create Applications Table
--- Stores requests from students who want a room.
+-- 4. APPLICATIONS TABLE (Now with 4 Preferences!)
 CREATE TABLE applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    desired_room_id INT, -- Optional: if they requested a specific room
+    group_id INT NOT NULL,
+    pref_room_1 VARCHAR(10),
+    pref_room_2 VARCHAR(10),
+    pref_room_3 VARCHAR(10),
+    pref_room_4 VARCHAR(10),
     status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
     application_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (desired_room_id) REFERENCES rooms(id) ON DELETE SET NULL
+    FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
--- 5. Create Allocations Table
--- The final record of who is actually living where.
+-- 5. ALLOCATIONS TABLE (Who got what?)
 CREATE TABLE allocations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     room_id INT NOT NULL,
     allocated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
 );
 
--- ==========================================
--- DUMMY DATA FOR TESTING (OPTIONAL)
--- ==========================================
-
--- Insert an Admin
+-- 6. CREATE THE ADMIN ACCOUNT (So you can log in!)
 INSERT INTO users (university_id, full_name, email, password, role) 
-VALUES ('ADMIN01', 'Hall Provost', 'provost@cuet.ac.bd', 'admin123', 'admin');
-
--- Insert a few Students (CSE Batch)
-INSERT INTO users (university_id, full_name, email, password, department, batch, cgpa, role) 
-VALUES 
-('1904001', 'Rahim Uddin', 'rahim@gmail.com', 'pass123', 'CSE', '2019', 3.75, 'student'),
-('1904002', 'Karim Hasan', 'karim@gmail.com', 'pass123', 'CSE', '2019', 3.60, 'student');
-
--- Insert a few Rooms
-INSERT INTO rooms (room_number, floor, capacity, current_occupancy, status) 
-VALUES 
-('101', 1, 4, 0, 'available'),
-('102', 1, 4, 0, 'available'),
-('201', 2, 2, 0, 'available'); -- Maybe a senior room with less capacity
-
-USE snkh_hall_db;
-
--- 1. Create the Groups Table (Notice the backticks around `groups`)
-CREATE TABLE `groups` (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    group_code VARCHAR(20) NOT NULL UNIQUE, 
-    leader_id INT NOT NULL,                 
-    batch VARCHAR(10) NOT NULL,             
-    is_locked BOOLEAN DEFAULT FALSE,        
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- 2. Update Users Table to link to Groups
-ALTER TABLE users ADD COLUMN group_id INT DEFAULT NULL;
-
--- Notice we also use backticks here for the reference
-ALTER TABLE users ADD CONSTRAINT fk_user_group FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE SET NULL;
+VALUES ('ADMIN01', 'Provost Admin', 'admin@cuet.ac.bd', 'admin123', 'admin');
