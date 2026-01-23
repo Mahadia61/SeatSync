@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Rooms | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --admin-bg: #f7fafc; --admin-sidebar: #2d3748; }
+        body { display: flex; font-family: 'Poppins', sans-serif; background: var(--admin-bg); min-height: 100vh; margin: 0; }
+        .sidebar { width: 250px; background: var(--admin-sidebar); color: white; padding: 20px; display: flex; flex-direction: column; }
+        .menu a { display: block; color: #cbd5e0; text-decoration: none; padding: 15px; margin-bottom: 5px; border-radius: 5px; }
+        .menu a:hover, .menu a.active { background: #4a5568; color: white; }
+        .content { flex: 1; padding: 40px; }
+        
+        .add-room-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; display: flex; gap: 15px; align-items: flex-end; }
+        .form-group { flex: 1; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px; }
+        .btn-add { background: #38a169; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; height: 40px; font-weight: 600; }
+        
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .room-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 style="color:#63b3ed; margin-bottom:40px;"><i class="fa-solid fa-user-shield"></i> Admin Panel</h2>
+        <nav class="menu">
+            <a href="admindashboard.html"><i class="fa-solid fa-list-check"></i> Applications</a>
+            <a href="#" class="active"><i class="fa-solid fa-bed"></i> Manage Rooms</a>
+            <a href="adminlogin.html"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </div>
+
+    <div class="content">
+        <h1>Manage Rooms</h1>
+        <div class="add-room-card">
+            <div class="form-group"><label>Room No</label><input type="text" id="new_room_no" placeholder="e.g. 101"></div>
+            <div class="form-group"><label>Floor</label><input type="number" id="new_floor" placeholder="e.g. 1"></div>
+            <div class="form-group"><label>Capacity</label><input type="number" id="new_capacity" value="4"></div>
+            <button class="btn-add" onclick="addNewRoom()">Add</button>
+        </div>
+        <div class="room-grid" id="roomGrid"></div>
+    </div>
+
+    <script>
+        async function addNewRoom() {
+            const roomNo = document.getElementById('new_room_no').value;
+            const floor = document.getElementById('new_floor').value;
+            const cap = document.getElementById('new_capacity').value;
+
+            const res = await fetch('http://localhost:5000/api/admin/add-room', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ room_number: roomNo, floor: floor, capacity: cap })
+            });
+
+            if((await res.json()).success) { alert("Room Added!"); loadRooms(); }
+        }
+
+        async function loadRooms() {
+            const res = await fetch('http://localhost:5000/api/rooms');
+            const rooms = await res.json();
+            const container = document.getElementById('roomGrid');
+            container.innerHTML = '';
+            rooms.forEach(room => {
+                container.innerHTML += `<div class="room-card"><h3>Room ${room.room_number}</h3><p>Capacity: ${room.capacity}</p><p>Occupied: ${room.current_occupancy}</p></div>`;
+            });
+        }
+        loadRooms();
+    </script>
+</body>
+</html>

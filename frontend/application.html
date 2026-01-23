@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Portal | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-bg: #E8F6F4; --white: #FFFFFF; --theme-color: #2C7A7B; --text-dark: #2D3748; --text-muted: #718096; --border-color: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { display: flex; min-height: 100vh; background-color: var(--primary-bg); }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--white); padding: 30px; display: flex; flex-direction: column; position: fixed; height: 100%; border-right: 1px solid var(--border-color); z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; color: var(--theme-color); margin-bottom: 50px; }
+        .menu-link { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 8px; }
+        .menu-link:hover, .menu-link.active { background-color: var(--theme-color); color: white; }
+
+        /* Main Content */
+        .main-content { margin-left: 260px; flex: 1; padding: 40px 50px; }
+        .page-header { margin-bottom: 30px; }
+        .page-title { font-size: 26px; color: var(--text-dark); font-weight: 700; }
+
+        /* Form Styling */
+        .form-card { background: var(--white); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 30px; }
+        .section-title { font-size: 18px; font-weight: 600; color: var(--text-dark); margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--primary-bg); }
+
+        .pref-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+        .select-input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; background: #FAFAFA; }
+
+        /* Member Data Entry Row */
+        .data-entry-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; align-items: center; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; background: #FAFAFA; }
+        .member-info { display: flex; align-items: center; gap: 12px; }
+        .member-icon { width: 35px; height: 35px; background: #E2E8F0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px;}
+        .member-name { font-weight: 600; font-size: 14px; color: var(--text-dark); }
+        .member-id { font-size: 12px; color: var(--text-muted); }
+
+        .cgpa-input { width: 100%; padding: 10px; border: 1px solid #CBD5E0; border-radius: 6px; font-weight: 600; outline: none; }
+        
+        /* Submit Button */
+        .submit-btn { background-color: var(--theme-color); color: white; padding: 15px 40px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; float: right; }
+        .submit-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <nav>
+            <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+            <a href="#" class="menu-link active"><i class="fa-solid fa-file-pen"></i> Application</a>
+            <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Application Portal</h1>
+        </div>
+
+        <form onsubmit="event.preventDefault(); submitApplication();" id="appForm">
+            
+            <div class="form-card">
+                <div class="section-title"><i class="fa-solid fa-bed"></i> Room Preferences</div>
+                <div class="pref-grid">
+                    <div class="form-group">
+                        <label>Priority 1 (Top Choice)</label>
+                        <select id="pref_1" class="select-input" required>
+                            <option value="" disabled selected>Loading Rooms...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority 2</label>
+                        <select id="pref_2" class="select-input" required>
+                            <option value="" disabled selected>Loading Rooms...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority 3</label>
+                        <select id="pref_3" class="select-input" required>
+                            <option value="" disabled selected>Loading Rooms...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority 4</label>
+                        <select id="pref_4" class="select-input" required>
+                            <option value="" disabled selected>Loading Rooms...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="section-title"><i class="fa-solid fa-graduation-cap"></i> Academic Details</div>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">
+                    Enter the <strong>Last Semester CGPA</strong> and upload result PDF for each member.
+                </p>
+                
+                <div id="members-container">
+                    <p>Loading group members...</p>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Application</button>
+        </form>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        const user = JSON.parse(localStorage.getItem('user'));
+        let currentGroupId = null;
+
+        if (!user) window.location.href = 'index.html';
+
+        // 1. Initialize Page
+        async function init() {
+            await loadGroupInfo();
+            await loadRooms(); // <--- NEW: Load rooms dynamically
+        }
+
+        // 2. Fetch Group Members
+        async function loadGroupInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/my-group/${user.id}`);
+                const data = await res.json();
+
+                if (!data.hasGroup) {
+                    alert("You must be in a group to apply!");
+                    window.location.href = 'group.html';
+                    return;
+                }
+
+                currentGroupId = data.group.id;
+                const container = document.getElementById('members-container');
+                container.innerHTML = ''; 
+
+                // Loop through members
+                data.members.forEach(member => {
+                    const row = `
+                        <div class="data-entry-row">
+                            <div class="member-info">
+                                <div class="member-icon"><i class="fa-solid fa-user"></i></div>
+                                <div>
+                                    <div class="member-name">${member.full_name} ${member.id === user.id ? '(You)' : ''}</div>
+                                    <div class="member-id">ID: ${member.university_id}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <input type="number" id="cgpa_${member.id}" class="cgpa-input" placeholder="CGPA (e.g. 3.50)" step="0.01" min="2.00" max="4.00" required>
+                            </div>
+                            <div>
+                                <input type="file" id="pdf_${member.id}" accept=".pdf" required>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += row;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        // 3. NEW FUNCTION: Fetch Rooms from Database
+        async function loadRooms() {
+            try {
+                const res = await fetch(`${API_BASE}/rooms`);
+                const rooms = await res.json();
+                
+                // The 4 dropdown IDs
+                const selects = ['pref_1', 'pref_2', 'pref_3', 'pref_4'];
+                
+                selects.forEach(id => {
+                    const dropdown = document.getElementById(id);
+                    // Clear and add default option
+                    dropdown.innerHTML = '<option value="" disabled selected>Select Room</option>';
+                    
+                    rooms.forEach(room => {
+                        // Only show rooms that are available or full (admin manages them)
+                        // Add capacity info so students can choose wisely
+                        const option = document.createElement('option');
+                        option.value = room.room_number;
+                        option.text = `Room ${room.room_number} (Capacity: ${room.capacity})`;
+                        
+                        // Optional: Disable rooms that are already full? 
+                        // Usually better to let them apply, but maybe warn them.
+                        // For now, we list all rooms.
+                        dropdown.appendChild(option);
+                    });
+                });
+            } catch (e) { 
+                console.error("Error loading rooms:", e); 
+                alert("Failed to load room list. Is the server running?");
+            }
+        }
+
+        // 4. Submit Logic
+        async function submitApplication() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Submitting...";
+
+            const formData = new FormData();
+            formData.append('group_id', currentGroupId);
+            // Append 4 preferences
+            formData.append('pref_1', document.getElementById('pref_1').value);
+            formData.append('pref_2', document.getElementById('pref_2').value);
+            formData.append('pref_3', document.getElementById('pref_3').value);
+            formData.append('pref_4', document.getElementById('pref_4').value);
+
+            const cgpaInputs = document.querySelectorAll('input[id^="cgpa_"]');
+            
+            cgpaInputs.forEach(input => {
+                const memberId = input.id.split('_')[1]; 
+                const cgpaValue = input.value;
+                const fileInput = document.getElementById(`pdf_${memberId}`);
+                
+                formData.append(`member_${memberId}_cgpa`, cgpaValue);
+                if (fileInput.files[0]) {
+                    formData.append(`member_${memberId}_pdf`, fileInput.files[0]);
+                }
+            });
+
+            try {
+                const response = await fetch(`${API_BASE}/apply`, {
+                    method: 'POST',
+                    body: formData 
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert("🎉 Application Submitted Successfully!");
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert("Error: " + result.message);
+                    btn.disabled = false;
+                    btn.innerText = "Submit Application";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Server Error");
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogout() { localStorage.removeItem('user'); window.location.href = 'index.html'; }
+
+        init();
+    </script>
+</body>
+</html>

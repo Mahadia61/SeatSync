@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #1a202c; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Poppins', sans-serif; }
+        .login-box { background: #2d3748; padding: 40px; border-radius: 10px; width: 400px; text-align: center; }
+        h2 { margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #38b2ac; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background: #319795; }
+        .back-link { display: block; margin-top: 15px; color: #a0aec0; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>🛡️ Admin Portal</h2>
+        <input type="text" id="admin_id" placeholder="Admin ID (e.g. ADMIN01)">
+        <input type="password" id="admin_pass" placeholder="Password">
+        <button onclick="adminLogin()">Login</button>
+        <a href="index.html" class="back-link">← Back to Student Login</a>
+    </div>
+
+    <script>
+        async function adminLogin() {
+            const id = document.getElementById('admin_id').value;
+            const pass = document.getElementById('admin_pass').value;
+            
+            try {
+                const res = await fetch('http://localhost:5000/api/admin/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ university_id: id, password: pass })
+                });
+                const data = await res.json();
+                
+                if(data.success) {
+                    localStorage.setItem('admin', JSON.stringify(data.user));
+                    window.location.href = 'admindashboard.html'; // Redirects to Admin Dashboard
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server Error");
+            }
+        }
+    </script>
+</body>
+</html>

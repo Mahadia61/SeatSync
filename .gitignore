@@ -1,0 +1,12 @@
+# Ignore huge dependency folders
+node_modules/
+
+# Ignore uploads (Privacy)
+uploads/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# OPTIONAL: Ignore database config if you don't want to share your password
+# backend/db.js

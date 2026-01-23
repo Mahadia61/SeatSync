@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --admin-bg: #f7fafc; --admin-sidebar: #2d3748; --accent: #3182ce; }
+        body { display: flex; font-family: 'Poppins', sans-serif; background: var(--admin-bg); min-height: 100vh; margin: 0; }
+        
+        .sidebar { width: 250px; background: var(--admin-sidebar); color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { margin-bottom: 40px; color: #63b3ed; }
+        .menu a { display: block; color: #cbd5e0; text-decoration: none; padding: 15px; margin-bottom: 5px; border-radius: 5px; }
+        .menu a:hover, .menu a.active { background: #4a5568; color: white; }
+
+        .content { flex: 1; padding: 40px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; color: #718096; font-size: 13px; padding: 10px; border-bottom: 2px solid #edf2f7; }
+        td { padding: 15px 10px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
+        
+        .badge-pref { background: #ebf8ff; color: #2b6cb0; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 4px; border: 1px solid #bee3f8;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-user-shield"></i> Admin Panel</h2>
+        <nav class="menu">
+            <a href="#" class="active"><i class="fa-solid fa-list-check"></i> Applications</a>
+            <a href="admin_rooms.html"><i class="fa-solid fa-bed"></i> Manage Rooms</a>
+            <a href="#" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </div>
+
+    <div class="content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+            <div>
+                <h1>Allocation Dashboard</h1>
+                <p style="color: #718096;">System allocates rooms based on <strong>Batch (Seniority)</strong> & <strong>CGPA (Merit)</strong>.</p>
+            </div>
+            
+            <button onclick="runAutoAllocation()" style="padding:15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> RUN AUTO-ALLOCATION
+            </button>
+        </div>
+        
+        <div class="card">
+            <h3>Pending Queue (Ranked by Logic)</h3>
+            <table id="appTable">
+                <thead>
+                    <tr>
+                        <th>RANK</th>
+                        <th>GROUP CODE</th>
+                        <th>BATCH</th>
+                        <th>AVG CGPA</th>
+                        <th style="width: 30%;">PREFERENCES (1-4)</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadApps() {
+            const res = await fetch('http://localhost:5000/api/admin/applications');
+            let apps = await res.json();
+            
+            // Visual sort only (Backend does real sort)
+            apps.sort((a, b) => {
+                if (a.batch !== b.batch) return a.batch - b.batch;
+                return b.avg_cgpa - a.avg_cgpa;
+            });
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if(apps.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No pending applications.</td></tr>';
+                return;
+            }
+
+            apps.forEach((app, index) => {
+                const avg = parseFloat(app.avg_cgpa).toFixed(2);
+                const row = `
+                    <tr>
+                        <td><span style="background:#e2e8f0; padding:5px 10px; border-radius:50%; font-weight:bold;">${index + 1}</span></td>
+                        <td><strong>${app.group_code}</strong></td>
+                        <td>${app.batch}</td>
+                        <td style="font-weight:bold; color:#2d3748;">${avg}</td>
+                        <td>
+                            <span class="badge-pref">1: ${app.pref_room_1}</span>
+                            <span class="badge-pref">2: ${app.pref_room_2}</span>
+                        </td>
+                        <td><span style="color:#d69e2e; font-weight:bold;">Pending</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        async function runAutoAllocation() {
+            if(!confirm("⚠️ Are you sure? This will automatically assign rooms to ALL eligible groups.")) return;
+
+            try {
+                const res = await fetch('http://localhost:5000/api/admin/auto-allocate', { method: 'POST' });
+                const data = await res.json();
+                
+                if(data.success) {
+                    alert("🎉 " + data.message);
+                    loadApps(); 
+                } else {
+                    alert("Error: " + data.message);
+                }
+            } catch (e) { console.error(e); alert("Server Error"); } 
+        }
+
+        function logout() { localStorage.removeItem('admin'); window.location.href='adminlogin.html'; }
+        loadApps();
+    </script>
+</body>
+</html>

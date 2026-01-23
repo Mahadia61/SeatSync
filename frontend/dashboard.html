@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-bg: #E8F6F4; --theme-color: #2C7A7B; --text-dark: #2D3748; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { background-color: var(--primary-bg); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: white; padding: 30px; display: flex; flex-direction: column; border-right: 1px solid #e2e8f0; position: fixed; height: 100%; }
+        .logo { font-size: 24px; font-weight: 700; color: var(--theme-color); margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .menu-link { text-decoration: none; color: #718096; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; margin-bottom: 5px; transition: 0.3s; }
+        .menu-link:hover, .menu-link.active { background-color: var(--theme-color); color: white; }
+
+        /* Main Content */
+        .main-content { margin-left: 260px; flex: 1; padding: 40px 50px; }
+        
+        .welcome-banner { background: linear-gradient(135deg, #2C7A7B 0%, #234E52 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(44, 122, 123, 0.2); }
+
+        /* Dashboard Grid */
+        .grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .card { background: white; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; transition: 0.3s; cursor: pointer; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .card-icon { font-size: 40px; color: var(--theme-color); margin-bottom: 15px; }
+        .card-title { font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
+        .card-desc { font-size: 13px; color: #718096; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <nav>
+            <a href="#" class="menu-link active"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+            <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+            <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+        </nav>
+        <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </a>
+    </aside>
+
+    <main class="main-content">
+        <div class="welcome-banner">
+            <h1 id="welcome-msg">Welcome!</h1>
+            <p>Manage your hall application and group status here.</p>
+        </div>
+
+        <div class="grid-container">
+            <div class="card" onclick="window.location.href='group.html'">
+                <i class="fa-solid fa-users card-icon"></i>
+                <div class="card-title">My Group</div>
+                <div class="card-desc">Create or join a group to apply together.</div>
+            </div>
+
+            <div class="card" id="application-card" onclick="window.location.href='application.html'">
+                <i class="fa-solid fa-file-signature card-icon"></i>
+                <div class="card-title">Application</div>
+                <div class="card-desc">Submit your room preferences.</div>
+            </div>
+
+            <div class="card" onclick="window.location.href='rooms.html'">
+                <i class="fa-solid fa-bed card-icon"></i>
+                <div class="card-title">View Rooms</div>
+                <div class="card-desc">Check available seats in real-time.</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'index.html';
+
+        document.getElementById('welcome-msg').innerText = `Welcome, ${user.full_name}!`;
+
+        // --- NEW: AUTO STATUS CHECK ---
+        async function checkStatus() {
+            try {
+                // Ask the server: "Do I have a room?"
+                const res = await fetch(`http://localhost:5000/api/student/status/${user.id}`);
+                const data = await res.json();
+                
+                const appCard = document.getElementById('application-card');
+
+                if (data.status === 'approved') {
+                    // 🎉 GREEN CARD (ALLOCATED)
+                    appCard.onclick = null; // Disable clicking
+                    appCard.style.background = "#C6F6D5"; 
+                    appCard.style.border = "2px solid #38A169";
+                    appCard.innerHTML = `
+                        <i class="fa-solid fa-check-circle card-icon" style="color: #38A169;"></i>
+                        <div class="card-title" style="color: #2F855A;">Allocated!</div>
+                        <div class="card-desc" style="color: #2F855A; font-weight:bold;">
+                            You are assigned to Room ${data.room}
+                        </div>
+                    `;
+                } 
+                else if (data.status === 'pending') {
+                    // ⏳ YELLOW CARD (PENDING)
+                    appCard.onclick = null;
+                    appCard.style.background = "#FEFCBF"; 
+                    appCard.style.border = "2px solid #D69E2E";
+                    appCard.innerHTML = `
+                        <i class="fa-solid fa-clock card-icon" style="color: #D69E2E;"></i>
+                        <div class="card-title" style="color: #744210;">Pending</div>
+                        <div class="card-desc" style="color: #744210;">
+                            Waiting for Admin approval...
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error("Status Check Error:", error);
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Run the check immediately
+        checkStatus();
+    </script>
+</body>
+</html>

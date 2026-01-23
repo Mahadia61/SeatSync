@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Group | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-bg: #E8F6F4; 
+            --white: #FFFFFF;
+            --theme-color: #2C7A7B;
+            --text-dark: #2D3748;
+            --text-muted: #718096;
+            --border-radius: 12px;
+            --border-color: #e2e8f0;
+            --danger: #e53e3e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { display: flex; min-height: 100vh; background-color: var(--primary-bg); }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px; background-color: var(--white); padding: 30px;
+            display: flex; flex-direction: column; position: fixed; height: 100%;
+            border-right: 1px solid var(--border-color); z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: var(--theme-color); margin-bottom: 50px; }
+        .menu { list-style: none; }
+        .menu-item { margin-bottom: 8px; }
+        .menu-link { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px; transition: 0.3s; }
+        .menu-link:hover, .menu-link.active { background-color: var(--theme-color); color: white; }
+
+        /* Main Content */
+        .main-content { margin-left: 260px; flex: 1; padding: 40px 50px; }
+
+        .page-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .page-title { font-size: 28px; color: var(--text-dark); font-weight: 800; }
+        .page-subtitle { color: var(--text-muted); font-size: 14px; margin-top: 5px; font-weight: 600; }
+
+        .group-id-badge {
+            background: white; padding: 10px 20px; border-radius: 8px;
+            border: 2px solid var(--theme-color); color: var(--theme-color);
+            font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 10px;
+            cursor: pointer; transition: 0.2s;
+        }
+
+        /* Stats Row */
+        .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--white); padding: 25px; border-radius: var(--border-radius); border: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .stat-label { font-size: 14px; color: var(--text-muted); font-weight: 700; margin-bottom: 5px; }
+        .stat-value { font-size: 28px; font-weight: 800; color: var(--text-dark); }
+        .stat-icon { font-size: 24px; color: var(--theme-color); align-self: flex-end; margin-top: -35px; opacity: 0.2; }
+
+        /* Members Container */
+        .members-container { background: var(--white); border-radius: var(--border-radius); border: 1px solid var(--border-color); overflow: hidden; }
+        .container-header { padding: 20px 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .ch-title { font-size: 18px; font-weight: 800; color: var(--text-dark); }
+
+        .add-btn { background: var(--theme-color); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px;}
+        .add-btn:hover { background: #235e5f; }
+
+        /* Table Styling */
+        .members-table { width: 100%; border-collapse: collapse; }
+        .members-table th { 
+            text-align: left; background: #FAFAFA; padding: 18px 25px; 
+            font-size: 13px; color: var(--text-dark); font-weight: 800; text-transform: uppercase; 
+        }
+        .members-table td { 
+            padding: 15px 25px; border-bottom: 1px solid #f7fafc; 
+            font-size: 15px; color: var(--text-dark); vertical-align: middle;
+            font-weight: 700;
+        }
+        
+        .role-badge { background: #E6FFFA; color: var(--theme-color); padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 800; margin-left: 8px; }
+        .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 700; }
+        .remove-btn:hover { text-decoration: underline; }
+
+        /* Action Bar */
+        .action-bar { margin-top: 30px; background: #FFF5F5; border: 1px solid #FED7D7; padding: 25px; border-radius: var(--border-radius); display: flex; justify-content: space-between; align-items: center; }
+        .warning-text h4 { color: #C53030; font-size: 18px; margin-bottom: 5px; font-weight: 800; }
+        .warning-text p { color: #742A2A; font-size: 14px; font-weight: 600; }
+        
+        .lock-btn {
+            background: #C53030; color: white; border: none; padding: 14px 30px;
+            border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; transition: 0.2s;
+        }
+        .lock-btn:hover { background: #9B2C2C; }
+
+        /* Initial "No Group" State Styling */
+        .no-group-state {
+            text-align: center; padding: 60px; background: white; border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .btn-create { padding:15px 30px; background:var(--theme-color); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px; margin-right:15px; }
+        .btn-join { padding:15px 30px; background:white; color:var(--theme-color); border:2px solid var(--theme-color); border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <ul class="menu">
+            <li class="menu-item"><a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li class="menu-item"><a href="#" class="menu-link active"><i class="fa-solid fa-users"></i> My Group</a></li>
+            <li class="menu-item"><a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a></li>
+            <li class="menu-item"><a href="#" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a></li>
+            <li class="menu-item" style="margin-top: auto;">
+                <a href="#" onclick="handleLogout()" class="menu-link"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Group Management</h1>
+                <p class="page-subtitle">Form your team. <strong>CGPA entry happens in the next step.</strong></p>
+            </div>
+            
+            <div id="group-id-badge" class="group-id-badge" style="display:none;" onclick="copyGroupCode()">
+                <i class="fa-regular fa-copy"></i> ID: <span id="display-group-code">...</span>
+            </div>
+        </div>
+
+        <div id="no-group-view" class="no-group-state" style="display:none;">
+            <i class="fa-solid fa-people-group" style="font-size: 50px; color: var(--theme-color); margin-bottom: 20px;"></i>
+            <h2 style="margin-bottom: 10px; color: var(--text-dark);">You are not in a group yet</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Start a new group as a leader, or join your friends using their code.</p>
+            
+            <button class="btn-create" onclick="createGroup()">
+                <i class="fa-solid fa-plus"></i> Create Group
+            </button>
+            <button class="btn-join" onclick="joinGroup()">
+                <i class="fa-solid fa-right-to-bracket"></i> Join Group
+            </button>
+        </div>
+
+        <div id="has-group-view" style="display:none;">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">CURRENT GROUP SIZE</div>
+                    <div class="stat-value" id="groupSize">0 / 4</div>
+                    <i class="fa-solid fa-user-group stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">GROUP BATCH</div>
+                    <div class="stat-value" id="groupBatch">...</div>
+                    <i class="fa-solid fa-calendar stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="members-container">
+                <div class="container-header">
+                    <div class="ch-title">GROUP ROSTER</div>
+                    <button class="add-btn" onclick="copyGroupCode()"><i class="fa-solid fa-share-nodes"></i> INVITE MEMBER</button>
+                </div>
+
+                <table class="members-table" id="membersTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">STUDENT NAME</th>
+                            <th style="width: 25%;">STUDENT ID</th>
+                            <th style="width: 20%;">BATCH</th>
+                            <th style="width: 20%;">ROLE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="action-bar">
+                <div class="warning-text">
+                    <h4><i class="fa-solid fa-triangle-exclamation"></i> FINALIZE GROUP SIZE</h4>
+                    <p>Locking this group will fix your size. You cannot change members after this.</p>
+                </div>
+                <button class="lock-btn" onclick="lockGroup()">
+                    <i class="fa-solid fa-lock"></i> LOCK & GO TO APPLICATION
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        const user = JSON.parse(localStorage.getItem('user'));
+        let currentGroupCode = "";
+
+        // 1. Check Login
+        if (!user) {
+            window.location.href = 'index.html';
+        }
+
+        // 2. Initialize Page
+        async function init() {
+            try {
+                const res = await fetch(`${API_BASE}/my-group/${user.id}`);
+                const data = await res.json();
+
+                if (data.hasGroup) {
+                    // Show Group View
+                    document.getElementById('no-group-view').style.display = 'none';
+                    document.getElementById('has-group-view').style.display = 'block';
+                    document.getElementById('group-id-badge').style.display = 'flex';
+
+                    // Populate Data
+                    currentGroupCode = data.group.group_code;
+                    document.getElementById('display-group-code').innerText = currentGroupCode;
+                    document.getElementById('groupBatch').innerText = data.group.batch;
+                    document.getElementById('groupSize').innerText = `${data.members.length} / 4`;
+
+                    // Populate Table
+                    const tbody = document.querySelector('#membersTable tbody');
+                    tbody.innerHTML = ''; 
+                    
+                    data.members.forEach(member => {
+                        const isMe = member.id === user.id;
+                        const isLeader = member.id === data.group.leader_id;
+                        
+                        const row = `
+                            <tr>
+                                <td>
+                                    ${member.full_name} 
+                                    ${isLeader ? '<span class="role-badge">LEADER</span>' : ''}
+                                </td>
+                                <td>${member.university_id}</td>
+                                <td>${member.batch}</td>
+                                <td>
+                                    ${isMe ? '<span style="color:#2C7A7B; font-weight:700;">YOU</span>' : 'MEMBER'}
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+
+                } else {
+                    // Show No Group View
+                    document.getElementById('no-group-view').style.display = 'block';
+                    document.getElementById('has-group-view').style.display = 'none';
+                    document.getElementById('group-id-badge').style.display = 'none';
+                }
+            } catch (err) {
+                console.error("Error fetching group:", err);
+            }
+        }
+
+        // 3. Create Group Logic
+        async function createGroup() {
+            if(!confirm("Create a new group? You will be the LEADER.")) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/create-group`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ leader_id: user.id, batch: user.batch })
+                });
+                const data = await res.json();
+                
+                if(data.success) {
+                    alert("Group Created! Share your code: " + data.groupCode);
+                    location.reload();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // 4. Join Group Logic
+        async function joinGroup() {
+            const code = prompt("Enter the Group Code (e.g. G-9281):");
+            if(!code) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/join-group`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, group_code: code })
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    alert("Successfully joined!");
+                    location.reload();
+                } else {
+                    alert("Join Failed: " + data.message);
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // 5. Helper: Copy Code
+        function copyGroupCode() {
+            if(currentGroupCode) {
+                alert(`Group Code: ${currentGroupCode}\n\nShare this code with your friends so they can join!`);
+            }
+        }
+
+        // 6. Lock Group
+        // Updated: Allow locking if group has 1, 2, 3, or 4 members
+        // 6. Lock Group (Fixed for Table Layout)
+function lockGroup() {
+    // Count the number of rows in the table body
+    const memberCount = document.querySelectorAll('#membersTable tbody tr').length;
+    
+    if (memberCount < 1) {
+        alert("You cannot apply with an empty group!");
+        return;
+    }
+
+    if(confirm(`⚠️ You are about to apply with ${memberCount} member(s).\n\nAre you sure you want to proceed?`)) {
+        window.location.href = 'application.html';
+    }
+}
+
+        function handleLogout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Run on Load
+        init();
+    </script>
+</body>
+</html>
