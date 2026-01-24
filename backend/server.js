@@ -52,12 +52,24 @@ app.post('/api/signup', async (req, res) => {
     } catch (error) { res.status(500).json({ success: false, message: "Server Error" }); }
 });
 
-// 3. GET ROOMS
+// 3. GET ROOMS (Updated for Exact Match Logic)
 app.get('/api/rooms', async (req, res) => {
     try {
-        const [rooms] = await db.query('SELECT * FROM rooms');
+        const { vacancy } = req.query; // Group size passed from frontend
+        let sql = 'SELECT * FROM rooms';
+        let params = [];
+
+        if (vacancy) {
+            // Logic: Room Capacity minus Occupancy must EQUAL Group Size
+            sql += ' WHERE (capacity - current_occupancy) = ? AND status = "available"';
+            params.push(vacancy);
+        }
+
+        const [rooms] = await db.query(sql, params);
         res.json(rooms);
-    } catch (error) { res.status(500).json({ error: error.message }); }
+    } catch (error) { 
+        res.status(500).json({ error: error.message }); 
+    }
 });
 
 // 4. GET MY GROUP
@@ -101,40 +113,65 @@ app.post('/api/join-group', async (req, res) => {
     } catch (error) { res.status(500).json({ success: false, message: "Server error" }); }
 });
 
-// 7. APPLY (UPDATED FOR 4 PREFERENCES)
+// 7. APPLY (Updated for Group Size & Document Verification)
 app.post('/api/apply', upload.any(), async (req, res) => {
+    const connection = await db.getConnection();
     try {
+        await connection.beginTransaction();
+
         const { group_id, pref_1, pref_2, pref_3, pref_4 } = req.body;
         const files = req.files || [];
 
-        // 1. Save Application
-        await db.query(
-            'INSERT INTO applications (group_id, pref_room_1, pref_room_2, pref_room_3, pref_room_4) VALUES (?, ?, ?, ?, ?)', 
-            [group_id, pref_1, pref_2, pref_3, pref_4]
+        // 1. Get Group Members to calculate Size, Avg CGPA, and Batch Score
+        const [members] = await connection.query(
+            'SELECT id, batch FROM users WHERE group_id = ?', 
+            [group_id]
+        );
+        const groupSize = members.length;
+
+        if (groupSize === 0) throw new Error("Group is empty!");
+
+        // 2. Process Member Data (CGPA & PDFs)
+        let totalCgpa = 0;
+        for (const member of members) {
+            const cgpaValue = req.body[`member_${member.id}_cgpa`];
+            const file = files.find(f => f.fieldname === `member_${member.id}_pdf`);
+            
+            // STRICT RULE: Mandatory PDF check
+            if (!file) {
+                throw new Error(`Missing mandatory result document for student ID: ${member.id}`);
+            }
+
+            totalCgpa += parseFloat(cgpaValue);
+
+            await connection.query(
+                'UPDATE users SET cgpa = ?, result_pdf = ? WHERE id = ?', 
+                [cgpaValue, file.path, member.id]
+            );
+        }
+
+        const avgCgpa = totalCgpa / groupSize;
+
+        // 3. Insert Application with calculated metrics
+        await connection.query(
+            `INSERT INTO applications 
+            (group_id, pref_room_1, pref_room_2, pref_room_3, pref_room_4, group_size, avg_cgpa, status) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`, 
+            [group_id, pref_1, pref_2, pref_3, pref_4, groupSize, avgCgpa]
         );
 
-        // 2. Lock Group
-        await db.query('UPDATE `groups` SET is_locked = TRUE WHERE id = ?', [group_id]);
+        // 4. Lock Group
+        await connection.query('UPDATE `groups` SET is_locked = TRUE WHERE id = ?', [group_id]);
 
-        // 3. Save CGPA & PDF
-        for (const key in req.body) {
-            if (key.includes('_cgpa')) {
-                const userId = key.split('_')[1]; 
-                const cgpa = req.body[key];
-                const file = files.find(f => f.fieldname === `member_${userId}_pdf`);
-                const pdfPath = file ? file.path : null;
+        await connection.commit();
+        res.json({ success: true, message: "Application and documents verified and submitted!" });
 
-                if (pdfPath) {
-                    await db.query('UPDATE users SET cgpa = ?, result_pdf = ? WHERE id = ?', [cgpa, pdfPath, userId]);
-                } else {
-                    await db.query('UPDATE users SET cgpa = ? WHERE id = ?', [cgpa, userId]);
-                }
-            }
-        }
-        res.json({ success: true, message: "Application Submitted Successfully!" });
     } catch (error) {
+        await connection.rollback();
         console.error("Apply Error:", error);
-        res.status(500).json({ success: false, message: error.message });
+        res.status(400).json({ success: false, message: error.message });
+    } finally {
+        connection.release();
     }
 });
 
@@ -210,98 +247,92 @@ app.get('/api/admin/applications', async (req, res) => {
     } catch (error) { console.error(error); res.status(500).json({ error: "Server Error" }); }
 });
 
-// C. AUTO-ALLOCATION (Smart Logic: Variable Groups & 4 Preferences)
+// C. AUTO-ALLOCATION (Isolated Pools + Exact Match + Point System)
 app.post('/api/admin/auto-allocate', async (req, res) => {
-    const connection = await db.getConnection();
+    const connection = await db.getConnection(); // Get connection for transaction
     try {
-        await connection.beginTransaction();
-        
-        // 1. Fetch & Sort
-        const sql = `
-            SELECT 
-                apps.id AS app_id, 
-                apps.group_id,
-                apps.pref_room_1, 
-                apps.pref_room_2,
-                apps.pref_room_3, 
-                apps.pref_room_4,
-                g.batch,
-                (SELECT AVG(cgpa) FROM users WHERE group_id = g.id) as avg_cgpa,
-                (SELECT COUNT(*) FROM users WHERE group_id = g.id) as member_count
-            FROM applications apps
-            JOIN \`groups\` g ON apps.group_id = g.id
-            WHERE apps.status = 'pending'
-        `;
-        
-        const [applications] = await connection.query(sql);
+        await connection.beginTransaction(); // Prevent race conditions
 
-        // Sort: Seniors (Lower Batch) -> Merit (High CGPA)
-        applications.sort((a, b) => {
-            if (a.batch !== b.batch) return a.batch - b.batch;
-            return b.avg_cgpa - a.avg_cgpa;
-        });
+        // 1. Process by Isolated Pools: 4-member groups first, then 3, 2, 1
+        const groupSizes = [4, 3, 2, 1];
 
-        let allocatedCount = 0;
+        for (let size of groupSizes) {
+            // 2. Fetch Pending Applications for this specific size with merit ranking
+            const [apps] = await connection.query(`
+                SELECT a.*, 
+                AVG(CASE 
+                    WHEN u.batch = '2020' THEN 5 
+                    WHEN u.batch = '2021' THEN 4 
+                    WHEN u.batch = '2022' THEN 3 
+                    WHEN u.batch = '2023' THEN 2 
+                    WHEN u.batch = '2024' THEN 1 
+                    ELSE 0 END) as batch_score,
+                AVG(u.cgpa) as avg_merit
+                FROM applications a
+                JOIN users u ON a.group_id = u.group_id
+                WHERE a.status = 'pending' AND a.group_size = ?
+                GROUP BY a.id
+                ORDER BY batch_score DESC, avg_merit DESC, a.application_date ASC
+            `, [size]);
 
-        // 2. Allocation Loop
-        for (const app of applications) {
-            let assignedRoom = null;
-            let roomData = null;
+            for (let app of apps) {
+                const preferences = [app.pref_room_1, app.pref_room_2, app.pref_room_3, app.pref_room_4];
+                let isAllocated = false;
 
-            // HELPER: Check if room fits the group size
-            const tryAllocate = async (roomNum) => {
-                if (!roomNum) return null;
-                const [rows] = await connection.query('SELECT id, capacity, current_occupancy FROM rooms WHERE room_number = ?', [roomNum]);
-                if (rows.length > 0) {
-                    const room = rows[0];
-                    // FIT CHECK: Is there enough space for this specific group size?
-                    if (room.capacity - room.current_occupancy >= app.member_count) {
-                        return room;
+                // 3. Try to match with Preferred Rooms
+                for (let roomNum of preferences) {
+                    if (!roomNum) continue;
+
+                    // STRICT RULE: Room must have EXACT vacancy for group size
+                    const [rooms] = await connection.query(
+                        'SELECT * FROM rooms WHERE room_number = ? AND (capacity - current_occupancy) = ? AND status = "available" FOR UPDATE', 
+                        [roomNum, size]
+                    );
+
+                    if (rooms.length > 0) {
+                        await allocateGroup(connection, app.group_id, rooms[0].id, app.id);
+                        isAllocated = true;
+                        break;
                     }
                 }
-                return null;
-            };
 
-            // Logic: Check 1 -> 2 -> 3 -> 4
-            roomData = await tryAllocate(app.pref_room_1);
-            if (roomData) assignedRoom = app.pref_room_1;
-            else {
-                roomData = await tryAllocate(app.pref_room_2);
-                if (roomData) assignedRoom = app.pref_room_2;
-                else {
-                    roomData = await tryAllocate(app.pref_room_3);
-                    if (roomData) assignedRoom = app.pref_room_3;
-                    else {
-                        roomData = await tryAllocate(app.pref_room_4);
-                        if (roomData) assignedRoom = app.pref_room_4;
+                // 4. If no preferences available, search for ANY available exact-match room
+                if (!isAllocated) {
+                    const [anyRoom] = await connection.query(
+                        'SELECT * FROM rooms WHERE (capacity - current_occupancy) = ? AND status = "available" LIMIT 1 FOR UPDATE',
+                        [size]
+                    );
+
+                    if (anyRoom.length > 0) {
+                        await allocateGroup(connection, app.group_id, anyRoom[0].id, app.id);
+                    } else {
+                        // Mark as rejected if no eligible rooms left in the hall
+                        await connection.query('UPDATE applications SET status = "rejected" WHERE id = ?', [app.id]);
                     }
                 }
-            }
-
-            // Execute Allocation
-            if (assignedRoom && roomData) {
-                await connection.query('UPDATE rooms SET current_occupancy = current_occupancy + ? WHERE id = ?', [app.member_count, roomData.id]);
-                await connection.query('UPDATE applications SET status = "approved" WHERE id = ?', [app.app_id]);
-                
-                const [members] = await connection.query('SELECT id FROM users WHERE group_id = ?', [app.group_id]);
-                for (const member of members) {
-                    await connection.query('INSERT INTO allocations (user_id, room_id) VALUES (?, ?)', [member.id, roomData.id]);
-                }
-                allocatedCount++;
             }
         }
 
         await connection.commit();
-        res.json({ success: true, message: `Auto-Allocation Complete! Assigned rooms to ${allocatedCount} groups.` });
-
-    } catch (error) {
+        res.json({ success: true, message: "Smart allocation completed successfully." });
+    } catch (err) {
         await connection.rollback();
-        console.error(error);
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Allocation Error:", err);
+        res.status(500).json({ success: false, message: "Transaction failed." });
     } finally {
         connection.release();
     }
 });
+
+// Helper function to handle DB updates for allocation
+async function allocateGroup(conn, groupId, roomId, appId) {
+    const [members] = await conn.query('SELECT id FROM users WHERE group_id = ?', [groupId]);
+    for (let m of members) {
+        await conn.query('INSERT INTO allocations (user_id, room_id) VALUES (?, ?)', [m.id, roomId]);
+        await conn.query('UPDATE rooms SET current_occupancy = current_occupancy + 1 WHERE id = ?', [roomId]);
+    }
+    await conn.query('UPDATE applications SET status = "approved" WHERE id = ?', [appId]);
+}
 
 // D. UPDATE ROOM
 app.post('/api/admin/update-room', async (req, res) => {
@@ -326,6 +357,18 @@ app.post('/api/admin/add-room', async (req, res) => {
         );
         res.json({ success: true, message: "Room Added Successfully!" });
     } catch (error) { res.status(500).json({ success: false, message: "Server Error" }); }
+});
+// GET GROUP DOCUMENTS FOR VERIFICATION
+app.get('/api/admin/group-docs/:groupId', async (req, res) => {
+    try {
+        const [docs] = await db.query(
+            'SELECT full_name, university_id, cgpa, result_pdf FROM users WHERE group_id = ?', 
+            [req.params.groupId]
+        );
+        res.json(docs);
+    } catch (error) {
+        res.status(500).json({ error: "Could not fetch documents" });
+    }
 });
 
 const PORT = 5000;

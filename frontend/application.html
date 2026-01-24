@@ -47,15 +47,19 @@
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
-        <nav>
-            <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
-            <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
-            <a href="#" class="menu-link active"><i class="fa-solid fa-file-pen"></i> Application</a>
-            <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
-        </nav>
-    </aside>
+   <aside class="sidebar">
+    <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+    <nav>
+        <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+        <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+    </nav>
+    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+    </a>
+</aside>
 
     <main class="main-content">
         <div class="page-header">
@@ -164,36 +168,34 @@
 
         // 3. NEW FUNCTION: Fetch Rooms from Database
         async function loadRooms() {
-            try {
-                const res = await fetch(`${API_BASE}/rooms`);
-                const rooms = await res.json();
-                
-                // The 4 dropdown IDs
-                const selects = ['pref_1', 'pref_2', 'pref_3', 'pref_4'];
-                
-                selects.forEach(id => {
-                    const dropdown = document.getElementById(id);
-                    // Clear and add default option
-                    dropdown.innerHTML = '<option value="" disabled selected>Select Room</option>';
-                    
-                    rooms.forEach(room => {
-                        // Only show rooms that are available or full (admin manages them)
-                        // Add capacity info so students can choose wisely
-                        const option = document.createElement('option');
-                        option.value = room.room_number;
-                        option.text = `Room ${room.room_number} (Capacity: ${room.capacity})`;
-                        
-                        // Optional: Disable rooms that are already full? 
-                        // Usually better to let them apply, but maybe warn them.
-                        // For now, we list all rooms.
-                        dropdown.appendChild(option);
-                    });
-                });
-            } catch (e) { 
-                console.error("Error loading rooms:", e); 
-                alert("Failed to load room list. Is the server running?");
+    try {
+        // Find how many members are in the current group
+        const memberCount = document.querySelectorAll('input[id^="cgpa_"]').length;
+        
+        // Fetch only rooms that have exactly 'memberCount' vacant seats
+        const res = await fetch(`${API_BASE}/rooms?vacancy=${memberCount}`);
+        const rooms = await res.json();
+        
+        const selects = ['pref_1', 'pref_2', 'pref_3', 'pref_4'];
+        selects.forEach(id => {
+            const dropdown = document.getElementById(id);
+            dropdown.innerHTML = '<option value="" disabled selected>Select Room</option>';
+            
+            if (rooms.length === 0) {
+                dropdown.innerHTML = '<option value="" disabled>No exact-match rooms available</option>';
             }
-        }
+
+            rooms.forEach(room => {
+                const option = document.createElement('option');
+                option.value = room.room_number;
+                option.text = `Room ${room.room_number} (${room.capacity - room.current_occupancy} Seats Vacant)`;
+                dropdown.appendChild(option);
+            });
+        });
+    } catch (e) { 
+        console.error("Error loading rooms:", e); 
+    }
+}
 
         // 4. Submit Logic
         async function submitApplication() {

@@ -37,13 +37,18 @@
 <body>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
-        <nav>
-            <a href="#" class="menu-link active"><i class="fa-solid fa-house"></i> Dashboard</a>
-            <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
-            <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
-            <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
-        </nav>
+    <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+    <nav>
+        <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+        <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+    </nav>
+    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+    </a>
+</aside>
         <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
             <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
         </a>

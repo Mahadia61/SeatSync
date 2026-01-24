@@ -1,4 +1,4 @@
-# 🏛️ SeatSync - Automated Hall Allocation System
+# 🏛️ SeatSync - Automated Hall Room Allocation System
 
 **SeatSync** is a full-stack web application designed to automate the residential hall room allocation process for universities. It replaces manual, paper-based systems with a transparent, merit-based digital solution.
 

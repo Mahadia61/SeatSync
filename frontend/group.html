@@ -105,17 +105,18 @@
 <body>
 
     <aside class="sidebar">
-        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
-        <ul class="menu">
-            <li class="menu-item"><a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a></li>
-            <li class="menu-item"><a href="#" class="menu-link active"><i class="fa-solid fa-users"></i> My Group</a></li>
-            <li class="menu-item"><a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a></li>
-            <li class="menu-item"><a href="#" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a></li>
-            <li class="menu-item" style="margin-top: auto;">
-                <a href="#" onclick="handleLogout()" class="menu-link"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
-            </li>
-        </ul>
-    </aside>
+    <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+    <nav>
+        <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+        <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+    </nav>
+    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+    </a>
+</aside>
 
     <main class="main-content">
         

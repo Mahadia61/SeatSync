@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SeatSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #E8F6F4;
+            --theme-color: #1a5f5f;
+            --input-bg: #eff3f9;
+            --text-muted: #718096;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--primary-bg); display: flex; min-height: 100vh; }
+
+        /* Sidebar Styles */
+        .sidebar { width: 260px; background: white; padding: 30px; display: flex; flex-direction: column; border-right: 1px solid #e2e8f0; position: fixed; height: 100%; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--theme-color); margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .menu-link { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 5px; }
+        .menu-link:hover, .menu-link.active { background-color: var(--theme-color); color: white; }
+
+        /* Content Layout */
+        .main-content { margin-left: 260px; flex: 1; padding: 40px 50px; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        .profile-container { background: white; width: 100%; max-width: 650px; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .section-title { font-size: 18px; font-weight: 700; color: #1a202c; margin-bottom: 20px; border-bottom: 2px solid var(--primary-bg); padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        
+        /* Grid and Forms */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .label { display: block; font-weight: 600; font-size: 13px; color: #4a5568; margin-bottom: 8px; }
+        .input-field { width: 100%; padding: 12px; background-color: var(--input-bg); border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; }
+        .btn-primary { width: 100%; padding: 14px; background-color: var(--theme-color); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <nav id="dynamic-nav"></nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="profile-container">
+            <div class="section-title"><i class="fa-solid fa-user"></i> Personal Information (Locked)</div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label class="label">Full Name</label>
+                    <input type="text" id="full_name" class="input-field" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="label">University ID</label>
+                    <input type="text" id="university_id" class="input-field" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="label">Batch</label>
+                    <input type="text" id="batch" class="input-field" disabled>
+                </div>
+                <div class="form-group full-width">
+                    <label class="label">Email Address</label>
+                    <input type="email" id="email" class="input-field" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-container">
+            <div class="section-title"><i class="fa-solid fa-lock"></i> Change Password</div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label class="label">Current Password</label>
+                    <input type="password" id="current_pass" class="input-field" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label class="label">New Password</label>
+                    <input type="password" id="new_pass" class="input-field" placeholder="At least 6 characters">
+                </div>
+                <div class="form-group">
+                    <label class="label">Confirm New Password</label>
+                    <input type="password" id="confirm_new_pass" class="input-field" placeholder="Repeat new password">
+                </div>
+                <div class="full-width">
+                    <button onclick="changePassword()" class="btn-primary" style="background: #2d3748;">Update Password</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    </body>
+</html>

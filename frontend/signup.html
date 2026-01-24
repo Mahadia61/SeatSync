@@ -44,28 +44,36 @@
             <input type="text" id="full_name" class="input-field" placeholder="e.g. Mahadia Akter" required>
         </div>
 
-        <div class="form-group">
-            <label class="label">Department: *</label>
-            <select id="department" class="input-field">
-                <option value="CSE">CSE</option>
-                <option value="EEE">EEE</option>
-                <option value="ME">ME</option>
-                <option value="CE">CE</option>
-            </select>
-        </div>
+       <div class="form-group">
+    <label class="label">Department: *</label>
+    <select id="department" class="input-field">
+        <option value="">Select Department</option>
+        <option value="CSE">CSE</option>
+        <option value="EEE">EEE</option>
+        <option value="ME">ME</option>
+        <option value="MIE">MIE</option>
+        <option value="MSE">MSE</option>
+        <option value="WRE">WRE</option>
+        <option value="ETE">ETE</option>
+        <option value="PME">PME</option>
+        <option value="URP">URP</option>
+        <option value="Architecture">Architecture</option>
+    </select>
+</div>
 
         <div class="form-group">
-            <label class="label">Student ID: *</label>
-            <input type="text" id="university_id" class="input-field" placeholder="e.g. 2204061" required>
-        </div>
+    <label class="label">Student ID: *</label>
+    <input type="text" id="university_id" class="input-field" placeholder="e.g. 2204061" autocomplete="off" required>
+</div>
 
         <div class="form-group">
             <label class="label">Batch: *</label>
             <select id="batch" class="input-field">
+                <option value="2022">2022</option>
                 <option value="2020">2020</option>
                 <option value="2021">2021</option>
-                <option value="2022">2022</option>
                 <option value="2023">2023</option>
+                 <option value="2024">2024</option>
             </select>
         </div>
 
@@ -75,9 +83,9 @@
         </div>
 
         <div class="form-group">
-            <label class="label">Password: *</label>
-            <input type="password" id="password" class="input-field" placeholder="Create a password" required>
-        </div>
+    <label class="label">Password: *</label>
+    <input type="password" id="password" class="input-field" placeholder="Create a password" autocomplete="new-password" required>
+</div>
 
         <button onclick="handleSignup()" class="submit-btn">Register</button>
         <p id="error-msg" class="error-msg"></p>

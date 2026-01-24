@@ -14,6 +14,7 @@
             --theme-hover: #236363;
             --text-dark: #2D3748;
             --text-muted: #718096;
+            --border-color: #edf2f7;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -51,7 +52,7 @@
         .input-wrapper { position: relative; }
         
         .input-field {
-            width: 100%; padding: 12px 15px 12px 40px; /* Padding for icon */
+            width: 100%; padding: 12px 15px 12px 40px; 
             border: 1px solid #e2e8f0; border-radius: 8px;
             font-size: 14px; color: var(--text-dark); transition: 0.3s;
         }
@@ -79,9 +80,13 @@
         .footer-links a { color: var(--theme-color); text-decoration: none; font-weight: 600; }
         .footer-links a:hover { text-decoration: underline; }
 
-        .admin-link { margin-top: 30px; display: block; font-size: 12px; color: var(--text-muted); }
-        .error-msg { color: red; font-size: 12px; margin-top: 10px; display: none; }
+        /* Admin link styling */
+        .admin-section { margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+        .admin-link { display: inline-block; font-size: 12px; color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .admin-link:hover { color: var(--text-dark); }
+        .admin-link i { margin-right: 5px; }
 
+        .error-msg { color: red; font-size: 12px; margin-top: 10px; display: none; }
     </style>
 </head>
 <body>
@@ -96,7 +101,7 @@
             <label class="label">Student ID:</label>
             <div class="input-wrapper">
                 <i class="fa-regular fa-id-card field-icon"></i>
-                <input type="text" id="student_id" class="input-field" placeholder="e.g. 1904001" required>
+                <input type="text" id="student_id" class="input-field" placeholder="e.g. 2204061" autocomplete="off" required>
             </div>
         </div>
 
@@ -104,7 +109,7 @@
             <label class="label">Password:</label>
             <div class="input-wrapper">
                 <i class="fa-solid fa-lock field-icon"></i>
-                <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+                <input type="password" id="password" class="input-field" placeholder="••••••••" autocomplete="new-password" required>
             </div>
         </div>
 
@@ -114,6 +119,12 @@
         <div class="footer-links">
             Don't have an account? <a href="signup.html">Register Now</a>
         </div>
+
+        <div class="admin-section">
+            <a href="adminlogin.html" class="admin-link">
+                <i class="fa-solid fa-user-shield"></i> Admin Portal
+            </a>
+        </div>
     </div>
 
     <script>
@@ -122,7 +133,6 @@
             const pass = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-message');
 
-            // Reset error message
             errorMsg.style.display = 'none';
 
             if(!id || !pass) {
@@ -132,7 +142,6 @@
             }
 
             try {
-                // 1. SEND DATA TO SERVER
                 const response = await fetch('http://localhost:5000/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -142,11 +151,9 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // 2. SUCCESS: Save user and go to Dashboard
                     localStorage.setItem('user', JSON.stringify(data.user));
                     window.location.href = 'dashboard.html'; 
                 } else {
-                    // 3. FAIL: Show error
                     errorMsg.innerText = data.message || "Login Failed";
                     errorMsg.style.display = 'block';
                 }
@@ -157,6 +164,5 @@
             }
         }
     </script>
-
 </body>
 </html>

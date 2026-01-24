@@ -5,30 +5,135 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login | SeatSync</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background: #1a202c; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Poppins', sans-serif; }
-        .login-box { background: #2d3748; padding: 40px; border-radius: 10px; width: 400px; text-align: center; }
-        h2 { margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; font-size: 16px; }
-        button { width: 100%; padding: 12px; background: #38b2ac; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button:hover { background: #319795; }
-        .back-link { display: block; margin-top: 15px; color: #a0aec0; text-decoration: none; font-size: 14px; }
+        :root {
+            --admin-bg: #0f172a; 
+            --card-bg: #1e293b;  
+            --accent: #38b2ac;   
+            --accent-hover: #319795;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--admin-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 420px;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 28px; font-weight: 700; color: var(--accent);
+            margin-bottom: 30px; display: inline-flex; align-items: center; gap: 12px;
+        }
+
+        .form-group { text-align: left; margin-bottom: 25px; }
+        
+        .label { display: block; font-size: 13px; font-weight: 500; color: var(--text-light); margin-bottom: 8px; }
+
+        .input-wrapper { position: relative; }
+        
+        .input-field {
+            width: 100%; padding: 14px 15px 14px 45px; 
+            border: 1px solid #334155; border-radius: 12px;
+            background: #0f172a;
+            font-size: 15px; color: white; transition: 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none; border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 178, 172, 0.15);
+        }
+
+        .field-icon {
+            position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 16px;
+        }
+
+        .btn-login {
+            width: 100%; padding: 14px; background-color: var(--accent);
+            color: white; border: none; border-radius: 12px;
+            font-weight: 700; cursor: pointer; font-size: 16px; margin-top: 10px;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(56, 178, 172, 0.3);
+        }
+
+        .btn-login:hover { 
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .back-link { 
+            display: inline-block; margin-top: 30px; font-size: 13px; 
+            color: var(--text-muted); text-decoration: none; font-weight: 500;
+        }
+        .back-link:hover { color: var(--text-light); }
+
+        .error-msg { color: #f87171; font-size: 13px; margin-bottom: 15px; display: none; }
     </style>
 </head>
 <body>
-    <div class="login-box">
-        <h2>🛡️ Admin Portal</h2>
-        <input type="text" id="admin_id" placeholder="Admin ID (e.g. ADMIN01)">
-        <input type="password" id="admin_pass" placeholder="Password">
-        <button onclick="adminLogin()">Login</button>
-        <a href="index.html" class="back-link">← Back to Student Login</a>
+
+    <div class="login-card">
+        <div class="logo">
+            <i class="fa-solid fa-user-shield"></i> Login
+        </div>
+
+        <p id="error-message" class="error-msg"></p>
+
+        <div class="form-group">
+            <label class="label">Admin ID</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-id-badge field-icon"></i>
+                <input type="text" id="admin_id" class="input-field" placeholder="e.g. ADMIN01" autocomplete="off" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="label">Password</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-key field-icon"></i>
+                <input type="password" id="admin_pass" class="input-field" placeholder="••••••••" autocomplete="new-password" required>
+            </div>
+        </div>
+
+        <button onclick="adminLogin()" class="btn-login">Login</button>
+        
+        <a href="index.html" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Student Login
+        </a>
     </div>
 
     <script>
         async function adminLogin() {
             const id = document.getElementById('admin_id').value;
             const pass = document.getElementById('admin_pass').value;
+            const errorMsg = document.getElementById('error-message');
             
+            errorMsg.style.display = 'none';
+
+            if(!id || !pass) {
+                errorMsg.innerText = "Please fill in all fields.";
+                errorMsg.style.display = 'block';
+                return;
+            }
+
             try {
                 const res = await fetch('http://localhost:5000/api/admin/login', {
                     method: 'POST',
@@ -39,13 +144,14 @@
                 
                 if(data.success) {
                     localStorage.setItem('admin', JSON.stringify(data.user));
-                    window.location.href = 'admindashboard.html'; // Redirects to Admin Dashboard
+                    window.location.href = 'admindashboard.html'; 
                 } else {
-                    alert(data.message);
+                    errorMsg.innerText = data.message;
+                    errorMsg.style.display = 'block';
                 }
             } catch (err) {
-                console.error(err);
-                alert("Server Error");
+                errorMsg.innerText = "Connection error.";
+                errorMsg.style.display = 'block';
             }
         }
     </script>

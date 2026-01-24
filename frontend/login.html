@@ -42,23 +42,14 @@
             margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;
         }
 
-        .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
-
         .form-group { text-align: left; margin-bottom: 20px; }
-        
         .label { display: block; font-size: 13px; font-weight: 500; color: var(--text-dark); margin-bottom: 5px; }
 
         .input-wrapper { position: relative; }
-        
         .input-field {
-            width: 100%; padding: 12px 15px 12px 40px; /* Padding for icon */
+            width: 100%; padding: 12px 15px 12px 40px; 
             border: 1px solid #e2e8f0; border-radius: 8px;
             font-size: 14px; color: var(--text-dark); transition: 0.3s;
-        }
-
-        .input-field:focus {
-            outline: none; border-color: var(--theme-color);
-            box-shadow: 0 0 0 3px rgba(44, 122, 123, 0.1);
         }
 
         .field-icon {
@@ -74,14 +65,9 @@
         }
 
         .btn-login:hover { background-color: var(--theme-hover); }
-
         .footer-links { margin-top: 20px; font-size: 13px; color: var(--text-muted); }
         .footer-links a { color: var(--theme-color); text-decoration: none; font-weight: 600; }
-        .footer-links a:hover { text-decoration: underline; }
-
-        .admin-link { margin-top: 30px; display: block; font-size: 12px; color: var(--text-muted); }
         .error-msg { color: red; font-size: 12px; margin-top: 10px; display: none; }
-
     </style>
 </head>
 <body>
@@ -95,7 +81,7 @@
             <label class="label">Student ID (University ID):</label>
             <div class="input-wrapper">
                 <i class="fa-regular fa-id-card field-icon"></i>
-                <input type="text" id="student_id" class="input-field" placeholder="e.g. 1904001" required>
+                <input type="text" id="student_id" class="input-field" placeholder="e.g. 2204061" autocomplete="off" required>
             </div>
         </div>
 
@@ -103,7 +89,7 @@
             <label class="label">Password:</label>
             <div class="input-wrapper">
                 <i class="fa-solid fa-lock field-icon"></i>
-                <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+                <input type="password" id="password" class="input-field" placeholder="••••••••" autocomplete="new-password" required>
             </div>
             <div style="text-align: right; margin-top: 5px;">
                 <a href="#" style="font-size: 12px; color: var(--text-muted); text-decoration: none;">Forgot Password?</a>
@@ -117,7 +103,9 @@
             Don't have an account? <a href="signup.html">Register Now</a>
         </div>
 
-        <a href="adminlogin.html" class="admin-link"><i class="fa-solid fa-user-shield"></i> Admin Login</a>
+        <a href="adminlogin.html" style="margin-top: 30px; display: block; font-size: 12px; color: var(--text-muted); text-decoration: none;">
+            <i class="fa-solid fa-user-shield"></i> Admin Login
+        </a>
     </div>
 
     <script>
@@ -125,8 +113,6 @@
             const id = document.getElementById('student_id').value;
             const pass = document.getElementById('password').value;
             const errorMsg = document.getElementById('error-message');
-
-            // Reset error
             errorMsg.style.display = 'none';
 
             if(!id || !pass) {
@@ -135,7 +121,6 @@
             }
 
             try {
-                // 1. Send data to your Node.js Backend
                 const response = await fetch('http://localhost:5000/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -145,25 +130,16 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // 2. Success! Save user info & Redirect
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    
-                    // Decide where to go (Student Dashboard)
-                    // You named it 'student_dashboard.html' in your sidebar links, 
-                    // but 'dashboard.html' in your previous files. 
-                    // Make sure this filename matches what you have in the folder!
                     window.location.href = 'dashboard.html'; 
                 } else {
-                    // 3. Fail! Show error
                     errorMsg.innerText = data.message || "Login Failed";
                     errorMsg.style.display = 'block';
                 }
             } catch (error) {
-                console.error("Login Error:", error);
                 alert("Server error! Is the backend running?");
             }
         }
     </script>
-
 </body>
 </html>
