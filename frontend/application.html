@@ -123,7 +123,7 @@
         // 1. Initialize Page
         async function init() {
             await loadGroupInfo();
-            await loadRooms(); // <--- NEW: Load rooms dynamically
+            await loadRooms(); 
         }
 
         // 2. Fetch Group Members
@@ -169,10 +169,9 @@
         // 3. NEW FUNCTION: Fetch Rooms from Database
         async function loadRooms() {
     try {
-        // Find how many members are in the current group
+
         const memberCount = document.querySelectorAll('input[id^="cgpa_"]').length;
         
-        // Fetch only rooms that have exactly 'memberCount' vacant seats
         const res = await fetch(`${API_BASE}/rooms?vacancy=${memberCount}`);
         const rooms = await res.json();
         

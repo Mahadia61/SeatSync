@@ -76,10 +76,9 @@
                 const rooms = await response.json();
                 
                 const container = document.getElementById('rooms-container');
-                container.innerHTML = ''; // Clear "Loading..." text
+                container.innerHTML = ''; 
 
                 rooms.forEach(room => {
-                    // Logic: Is the room full?
                     const isFull = room.current_occupancy >= room.capacity;
                     const statusClass = isFull ? 'status-full' : 'status-available';
                     const statusText = isFull ? 'FULL' : 'AVAILABLE';
@@ -117,8 +116,6 @@
             localStorage.removeItem('user');
             window.location.href = 'index.html';
         }
-
-        // Run on page load
         loadRooms();
     </script>
 </body>

@@ -28,7 +28,6 @@ CREATE TABLE users (
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE SET NULL
 );
 
--- Link leader_id back to users
 ALTER TABLE `groups` ADD FOREIGN KEY (leader_id) REFERENCES users(id) ON DELETE CASCADE;
 
 -- 3. ROOMS TABLE
@@ -42,7 +41,6 @@ CREATE TABLE rooms (
 );
 
 -- 4. APPLICATIONS TABLE
--- Added 'verified' and 'rejected' to the status
 CREATE TABLE applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     group_id INT NOT NULL,

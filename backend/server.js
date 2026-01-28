@@ -52,7 +52,7 @@ app.post('/api/signup', async (req, res) => {
     } catch (error) { res.status(500).json({ success: false, message: "Server Error" }); }
 });
 
-// 3. GET ROOMS (Exact Match Logic)
+// 3. GET ROOMS 
 app.get('/api/rooms', async (req, res) => {
     try {
         const { vacancy } = req.query; 
@@ -148,7 +148,7 @@ app.post('/api/apply', upload.any(), async (req, res) => {
     } finally { connection.release(); }
 });
 
-// 8. STUDENT STATUS CHECK (Dashboard Sync)
+// 8. STUDENT STATUS CHECK 
 app.get('/api/student/status/:userId', async (req, res) => {
     try {
         const userId = req.params.userId;
@@ -210,7 +210,7 @@ app.get('/api/admin/applications', async (req, res) => {
     } catch (error) { res.status(500).json({ error: "Server Error" }); }
 });
 
-// C. AUTO-ALLOCATION (Strict Isolation + Verified-Only Filter)
+// C. AUTO-ALLOCATION 
 app.post('/api/admin/auto-allocate', async (req, res) => {
     const connection = await db.getConnection();
     try {
@@ -218,7 +218,6 @@ app.post('/api/admin/auto-allocate', async (req, res) => {
         const groupSizes = [4, 3, 2, 1];
 
         for (let size of groupSizes) {
-            // Only process applications that the Admin has already VERIFIED
             const [apps] = await connection.query(`
                 SELECT a.*, 
                 AVG(CASE 
@@ -270,7 +269,7 @@ async function allocateGroup(conn, groupId, roomId, appId) {
     await conn.query('UPDATE applications SET status = "approved" WHERE id = ?', [appId]);
 }
 
-// D. ADMIN TOOLS (Add/Update Rooms)
+// D. ADMIN TOOLS 
 app.post('/api/admin/add-room', async (req, res) => {
     try {
         const { room_number, floor, capacity } = req.body;

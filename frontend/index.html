@@ -136,13 +136,8 @@
                 const totalVacancy = rooms.reduce((acc, room) => acc + (room.capacity - room.current_occupancy), 0);
                 document.getElementById('live-vacancy').innerText = totalVacancy;
                 
-                // You could also fetch total applicants here if you have an endpoint for it
-                // const userRes = await fetch('http://localhost:5000/api/total-applicants');
-                // const userData = await userRes.json();
-                // document.getElementById('applicant-count').innerText = userData.count + "+";
                 
             } catch (e) { 
-                // Fallback if backend is not running
                 document.getElementById('live-vacancy').innerText = "50"; 
             }
         }

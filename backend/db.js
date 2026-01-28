@@ -10,6 +10,4 @@ const pool = mysql.createPool({
     queueLimit: 0
 });
 
-// This line is the most important part!
-// It converts the old-school connection into a modern "Promise" connection
 module.exports = pool.promise();

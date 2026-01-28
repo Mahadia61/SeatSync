@@ -84,14 +84,12 @@
 
         async function checkStatus() {
             try {
-                // Hits the status endpoint in server.js
                 const res = await fetch(`http://localhost:5000/api/student/status/${user.id}`);
                 const data = await res.json();
                 
                 const appCard = document.getElementById('application-card');
 
                 if (data.status === 'approved') {
-                    // 🎉 ALLOCATED: Show Room Number and change color to Green
                     appCard.onclick = null; 
                     appCard.style.background = "#C6F6D5"; 
                     appCard.style.border = "2px solid #38A169";
@@ -104,7 +102,6 @@
                     `;
                 } 
                 else if (data.status === 'verified') {
-                    // 🛡️ VERIFIED: Show Blue card after Admin manual PDF check
                     appCard.onclick = null;
                     appCard.style.background = "#EBF8FF"; 
                     appCard.style.border = "2px solid #3182ce";
@@ -117,7 +114,6 @@
                     `;
                 }
                 else if (data.status === 'pending') {
-                    // ⏳ PENDING: Show Yellow card upon initial submission
                     appCard.onclick = null;
                     appCard.style.background = "#FEFCBF"; 
                     appCard.style.border = "2px solid #D69E2E";
@@ -130,7 +126,6 @@
                     `;
                 }
                 else if (data.status === 'rejected') {
-                    // ❌ REJECTED: Show Red card if documents don't match
                     appCard.style.background = "#FFF5F5"; 
                     appCard.style.border = "2px solid #C53030";
                     appCard.innerHTML = `
