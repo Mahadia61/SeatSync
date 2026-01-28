@@ -214,113 +214,121 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000/api';
+    const API_BASE = 'http://localhost:5000/api';
 
-        async function loadApps() {
-    try {
-        const res = await fetch(`${API_BASE}/admin/applications`);
-        const apps = await res.json();
-        const tbody = document.getElementById('tableBody');
-        tbody.innerHTML = '';
+    async function loadApps() {
+        try {
+            const res = await fetch(`${API_BASE}/admin/applications`);
+            const apps = await res.json();
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
 
-        // NEW: Filter to only show groups that are VERIFIED but NOT YET ALLOCATED
-        const verifiedApps = apps.filter(app => app.status === 'verified');
+            if (apps.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; font-size: 20px;">No applications found.</td></tr>';
+                return;
+            }
 
-        if(verifiedApps.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; font-size: 20px;">No verified groups ready for allocation.</td></tr>';
-            return;
+            apps.forEach((app, index) => {
+                const avg = parseFloat(app.avg_cgpa).toFixed(2);
+                // Determine badge color and text based on status
+                let statusBadge = app.status === 'verified' 
+                    ? `<span style="color:#38b2ac; font-weight:bold;">READY</span>`
+                    : `<span style="color:#d69e2e; font-weight:bold;">PENDING</span>`;
+
+                const row = `
+                    <tr>
+                        <td><span class="rank-badge">${index + 1}</span></td>
+                        <td>
+                            <strong style="font-size: 19px;">${app.group_code}</strong><br>
+                            <small style="color:#718096; font-size: 14px;">${app.member_count} Members (Batch ${app.batch})</small>
+                        </td>
+                        <td style="font-weight:bold; color:#2d3748; font-size: 19px;">${avg}</td>
+                        <td>
+                            <span class="badge-pref">1: ${app.pref_room_1}</span>
+                            <span class="badge-pref">2: ${app.pref_room_2}</span>
+                        </td>
+                        <td>
+                            <button onclick="viewDocs(${app.group_id}, ${app.app_id})" class="btn-verify" style="background:#3182ce;">
+                                <i class="fa-solid fa-file-pdf"></i> View Documents
+                            </button>
+                        </td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        } catch (err) {
+            document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="color:red; text-align:center; padding: 40px;">Server Error!</td></tr>';
         }
-
-        verifiedApps.forEach((app, index) => {
-            const avg = parseFloat(app.avg_cgpa).toFixed(2);
-            const row = `
-                <tr>
-                    <td><span class="rank-badge">${index + 1}</span></td>
-                    <td>
-                        <strong style="font-size: 19px;">${app.group_code}</strong><br>
-                        <small style="color:#718096; font-size: 14px;">${app.member_count} Members (Batch ${app.batch})</small>
-                    </td>
-                    <td style="font-weight:bold; color:#2d3748; font-size: 19px;">${avg}</td>
-                    <td>
-                        <span class="badge-pref">1: ${app.pref_room_1}</span>
-                        <span class="badge-pref">2: ${app.pref_room_2}</span>
-                    </td>
-                    <td>
-                        <button onclick="viewDocs(${app.group_id})" class="btn-verify" style="background:#3182ce;">
-                            <i class="fa-solid fa-file-pdf"></i> Review Again
-                        </button>
-                    </td>
-                    <td><span style="color:#38b2ac; font-weight:bold;">READY</span></td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
-    } catch (err) {
-        document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="color:red; text-align:center; padding: 40px;">Server Error!</td></tr>';
     }
-}
 
-        async function viewDocs(groupId, appId) {
-            try {
-                const res = await fetch(`${API_BASE}/admin/group-docs/${groupId}`);
-                const members = await res.json();
-                const modal = document.getElementById('docModal');
-                const body = document.getElementById('modalBody');
-                
-                body.innerHTML = members.map(m => `
-                    <div class="member-row">
-                        <div>
-                            <strong>${m.full_name}</strong><br>
-                            <small>ID: ${m.university_id} | Claimed: <strong>${m.cgpa}</strong></small>
-                        </div>
-                        <a href="http://localhost:5000/${m.result_pdf}" target="_blank" class="btn-view-pdf">
-                            <i class="fa-solid fa-eye"></i> View PDF
-                        </a>
+    async function viewDocs(groupId, appId) {
+        try {
+            const res = await fetch(`${API_BASE}/admin/group-docs/${groupId}`);
+            const members = await res.json();
+            const modal = document.getElementById('docModal');
+            const body = document.getElementById('modalBody');
+            
+            body.innerHTML = members.map(m => `
+                <div class="member-row">
+                    <div>
+                        <strong>${m.full_name}</strong><br>
+                        <small>ID: ${m.university_id} | Claimed: <strong>${m.cgpa}</strong></small>
                     </div>
-                `).join('');
-                
-                // Link update functions to buttons
-                document.getElementById('verifyBtn').onclick = () => updateAppStatus(appId, 'verified');
-                document.getElementById('rejectBtn').onclick = () => updateAppStatus(appId, 'rejected');
+                    <a href="http://localhost:5000/${m.result_pdf}" target="_blank" class="btn-view-pdf">
+                        <i class="fa-solid fa-eye"></i> View PDF
+                    </a>
+                </div>
+            `).join('');
+            
+            // Link update functions to the footer buttons inside the modal
+            document.getElementById('verifyBtn').onclick = () => updateAppStatus(appId, 'verified');
+            document.getElementById('rejectBtn').onclick = () => updateAppStatus(appId, 'rejected');
 
-                modal.style.display = 'flex';
-            } catch (err) { alert("Error fetching documents."); }
+            modal.style.display = 'flex';
+        } catch (err) { 
+            alert("Error fetching documents."); 
         }
+    }
 
-        async function updateAppStatus(appId, newStatus) {
-            if(!confirm(`Mark this application as ${newStatus.toUpperCase()}?`)) return;
-            try {
-                const res = await fetch(`${API_BASE}/admin/verify-app/${appId}`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ status: newStatus })
-                });
-                const data = await res.json();
-                if(data.success) {
-                    alert(`Application ${newStatus}!`);
-                    closeModal();
-                    loadApps(); 
-                } else {
-                    alert("Update failed: " + data.message);
-                }
-            } catch (e) { alert("Server Connection Error"); }
-        }
+    async function updateAppStatus(appId, newStatus) {
+        if(!confirm(`Mark this application as ${newStatus.toUpperCase()}?`)) return;
+        try {
+            const res = await fetch(`${API_BASE}/admin/verify-app/${appId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: newStatus })
+            });
+            const data = await res.json();
+            if(data.success) {
+                alert(`Application ${newStatus}!`);
+                closeModal();
+                loadApps(); 
+            } else {
+                alert("Update failed: " + data.message);
+            }
+        } catch (e) { alert("Server Connection Error"); }
+    }
 
-        function closeModal() { document.getElementById('docModal').style.display = 'none'; }
+    function closeModal() { document.getElementById('docModal').style.display = 'none'; }
 
-        async function runAutoAllocation() {
-            if(!confirm("⚠️ Trigger the Strict Isolation Algorithm? This will only process VERIFIED applications. Proceed?")) return;
-            try {
-                const res = await fetch(`${API_BASE}/admin/auto-allocate`, { method: 'POST' });
-                const data = await res.json();
-                if(data.success) { alert("🎉 Success: " + data.message); loadApps(); }
-                else { alert("Allocation Failed: " + data.message); }
-            } catch (e) { alert("Server Connection Error"); } 
-        }
+    async function runAutoAllocation() {
+        if(!confirm("⚠️ Trigger the Strict Isolation Algorithm? This will only process VERIFIED applications. Proceed?")) return;
+        try {
+            const res = await fetch(`${API_BASE}/admin/auto-allocate`, { method: 'POST' });
+            const data = await res.json();
+            if(data.success) { 
+                alert("🎉 Success: " + data.message); 
+                loadApps(); 
+            } else { 
+                alert("Allocation Failed: " + data.message); 
+            }
+        } catch (e) { alert("Server Connection Error"); } 
+    }
 
-        function logout() { localStorage.removeItem('admin'); window.location.href='adminlogin.html'; }
-        loadApps();
-        window.onclick = (e) => { if (e.target == document.getElementById('docModal')) closeModal(); }
-    </script>
+    function logout() { localStorage.removeItem('admin'); window.location.href='adminlogin.html'; }
+    loadApps();
+    window.onclick = (e) => { if (e.target == document.getElementById('docModal')) closeModal(); }
+</script>
 </body>
 </html>
