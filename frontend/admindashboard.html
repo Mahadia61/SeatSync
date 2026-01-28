@@ -4,40 +4,155 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | SeatSync</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --admin-bg: #f7fafc; --admin-sidebar: #2d3748; --accent: #3182ce; --theme-color: #2C7A7B; }
-        body { display: flex; font-family: 'Poppins', sans-serif; background: var(--admin-bg); min-height: 100vh; margin: 0; }
-        
-        /* Sidebar */
-        .sidebar { width: 250px; background: var(--admin-sidebar); color: white; padding: 20px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
-        .sidebar h2 { margin-bottom: 40px; color: #63b3ed; }
-        .menu a { display: block; color: #cbd5e0; text-decoration: none; padding: 15px; margin-bottom: 5px; border-radius: 5px; }
-        .menu a:hover, .menu a.active { background: #4a5568; color: white; }
+        :root { 
+            --admin-bg: #f1f5f9; 
+            --sidebar-dark: #1e293b; 
+            --theme-dark-teal: #134e4a; 
+            --accent-blue: #38b2ac;
+            --text-main: #0f172a;
+        }
 
-        /* Main Content */
-        .content { flex: 1; padding: 40px; margin-left: 250px; }
-        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        body { 
+            display: flex; 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--admin-bg); 
+            min-height: 100vh; 
+            margin: 0; 
+            font-size: 18px; 
+        }
         
-        /* Table Styles */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { text-align: left; color: #718096; font-size: 13px; padding: 12px; border-bottom: 2px solid #edf2f7; text-transform: uppercase; }
-        td { padding: 15px 12px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
-        
-        .badge-pref { background: #ebf8ff; color: #2b6cb0; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 4px; border: 1px solid #bee3f8; display: inline-block; margin-bottom: 2px;}
-        .rank-badge { background: #e2e8f0; padding: 5px 10px; border-radius: 50%; font-weight: bold; color: #4a5568; }
-        
-        /* Verification Button */
-        .btn-verify { background: var(--theme-color); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.3s; }
-        .btn-verify:hover { background: #236363; transform: translateY(-1px); }
+        .sidebar { 
+            width: 280px; 
+            background: var(--sidebar-dark); 
+            color: white; 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            position: fixed; 
+            height: 100vh; 
+            z-index: 100; 
+        }
+        .sidebar h2 { margin-bottom: 40px; color: var(--accent-blue); font-size: 26px; font-weight: 800; }
+        .menu a { 
+            display: block; 
+            color: #94a3b8; 
+            text-decoration: none; 
+            padding: 15px; 
+            margin-bottom: 8px; 
+            border-radius: 8px; 
+            font-size: 18px; 
+            font-weight: 500; 
+            transition: 0.3s; 
+        }
+        .menu a:hover, .menu a.active { background: #334155; color: white; }
 
-        /* Modal Styles */
+        .content { 
+            flex: 1; 
+            padding: 20px 60px 40px 80px; 
+            margin-left: 280px; 
+        }
+
+        .dashboard-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            gap: 30px; 
+            width: 100%; 
+        }
+        
+        h1 { 
+            font-size: 52px; 
+            margin: 0; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            white-space: nowrap; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 35px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            overflow-x: auto; 
+        }
+        h3 { font-size: 24px; font-weight: 700; color: var(--theme-dark-teal); margin-bottom: 25px; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th { 
+            text-align: left; 
+            color: #64748b; 
+            font-size: 14px; 
+            padding: 18px; 
+            border-bottom: 2px solid #e2e8f0; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            font-weight: 700; 
+        }
+        td { 
+            padding: 22px 18px; 
+            border-bottom: 1px solid #f1f5f9; 
+            font-size: 17px; 
+            font-weight: 600; 
+            color: var(--text-main); 
+        }
+        
+        .badge-pref { 
+            background: #f0fdfa; 
+            color: #0d9488; 
+            padding: 6px 12px; 
+            border-radius: 6px; 
+            font-size: 14px; 
+            margin-right: 6px; 
+            font-weight: 700; 
+            border: 1px solid #ccfbf1; 
+            display: inline-block; 
+        }
+        .rank-badge { 
+            background: #e2e8f0; 
+            padding: 10px 14px; 
+            border-radius: 50%; 
+            font-weight: 800; 
+            color: var(--sidebar-dark); 
+        }
+        
+        .btn-auto { 
+            padding: 20px 40px; 
+            background: linear-gradient(135deg, #134e4a 0%, #0f172a 100%); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 18px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+            white-space: nowrap; 
+        }
+        .btn-verify { 
+            background: var(--theme-dark-teal); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: 600; 
+            transition: 0.3s; 
+        }
+
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 600px; max-height: 85vh; overflow-y: auto; position: relative; }
-        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #718096; }
-        .member-row { border-bottom: 1px solid #edf2f7; padding: 15px 0; display: flex; justify-content: space-between; align-items: center; }
-        .btn-view-pdf { background: #3182ce; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; font-size: 12px; }
+        .modal-content { background: white; padding: 40px; border-radius: 15px; width: 700px; max-height: 85vh; overflow-y: auto; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: #718096; }
+        .member-row { border-bottom: 1px solid #edf2f7; padding: 20px 0; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+        .btn-view-pdf { background: #3182ce; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; }
+        
+        /* New Styles for Modal Footer */
+        .modal-footer { margin-top: 30px; padding-top: 20px; border-top: 2px solid #f1f5f9; text-align: right; }
+        .btn-reject { background: #e53e3e; margin-right: 10px; }
+        .btn-approve { background: #38b2ac; }
     </style>
 </head>
 <body>
@@ -46,18 +161,17 @@
         <nav class="menu">
             <a href="#" class="active"><i class="fa-solid fa-list-check"></i> Applications</a>
             <a href="admin_rooms.html"><i class="fa-solid fa-bed"></i> Manage Rooms</a>
-            <a href="#" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            <a href="#" onclick="logout()" style="margin-top: auto;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
         </nav>
     </div>
 
     <div class="content">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+        <div class="dashboard-header">
             <div>
                 <h1>Allocation Dashboard</h1>
-                <p style="color: #718096;">Ranked by <strong>Batch Score</strong>, <strong>CGPA</strong>, and <strong>Submission Time</strong>.</p>
+                <p style="color: #64748b; font-size: 20px; margin-top: 5px;">Only <strong>Verified</strong> applications are processed during allocation.</p>
             </div>
-            
-            <button onclick="runAutoAllocation()" style="padding:15px 30px; background: linear-gradient(135deg, #2C7A7B 0%, #1a5f5f 100%); color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+            <button onclick="runAutoAllocation()" class="btn-auto">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> RUN AUTO-ALLOCATION
             </button>
         </div>
@@ -70,13 +184,13 @@
                         <th>RANK</th>
                         <th>GROUP (SIZE)</th>
                         <th>AVG CGPA</th>
-                        <th style="width: 25%;">PREFERENCES</th>
+                        <th style="width: 30%;">PREFERENCES</th>
                         <th>DOCUMENTS</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <tr><td colspan="6" style="text-align:center;">Loading applications...</td></tr>
+                    <tr><td colspan="6" style="text-align:center; padding: 40px;">Loading applications...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -85,9 +199,17 @@
     <div id="docModal" class="modal-overlay">
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal()">&times;</span>
-            <h2 style="color: var(--theme-color); margin-bottom: 20px;"><i class="fa-solid fa-file-shield"></i> Verify Group Documents</h2>
-            <div id="modalBody">
-                </div>
+            <h2 style="color: var(--theme-dark-teal); margin-bottom: 20px;"><i class="fa-solid fa-file-shield"></i> Verify Group Documents</h2>
+            <div id="modalBody"></div>
+            
+            <div class="modal-footer">
+                <button id="rejectBtn" class="btn-verify btn-reject">
+                    <i class="fa-solid fa-xmark"></i> Reject Application
+                </button>
+                <button id="verifyBtn" class="btn-verify btn-approve">
+                    <i class="fa-solid fa-check"></i> Confirm & Verify Group
+                </button>
+            </div>
         </div>
     </div>
 
@@ -95,50 +217,50 @@
         const API_BASE = 'http://localhost:5000/api';
 
         async function loadApps() {
-            try {
-                const res = await fetch(`${API_BASE}/admin/applications`);
-                const apps = await res.json();
-                const tbody = document.getElementById('tableBody');
-                tbody.innerHTML = '';
+    try {
+        const res = await fetch(`${API_BASE}/admin/applications`);
+        const apps = await res.json();
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
 
-                if(apps.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No pending applications found.</td></tr>';
-                    return;
-                }
+        // NEW: Filter to only show groups that are VERIFIED but NOT YET ALLOCATED
+        const verifiedApps = apps.filter(app => app.status === 'verified');
 
-                apps.forEach((app, index) => {
-                    const avg = parseFloat(app.avg_cgpa).toFixed(2);
-                    const row = `
-                        <tr>
-                            <td><span class="rank-badge">${index + 1}</span></td>
-                            <td>
-                                <strong>${app.group_code}</strong><br>
-                                <small style="color:#718096;">${app.member_count} Members (Batch ${app.batch})</small>
-                            </td>
-                            <td style="font-weight:bold; color:#2d3748;">${avg}</td>
-                            <td>
-                                <span class="badge-pref">1: ${app.pref_room_1}</span>
-                                <span class="badge-pref">2: ${app.pref_room_2}</span>
-                                <span class="badge-pref">3: ${app.pref_room_3}</span>
-                                <span class="badge-pref">4: ${app.pref_room_4}</span>
-                            </td>
-                            <td>
-                                <button onclick="viewDocs(${app.group_id})" class="btn-verify">
-                                    <i class="fa-solid fa-file-pdf"></i> Verify Docs
-                                </button>
-                            </td>
-                            <td><span style="color:#d69e2e; font-weight:bold;">Pending</span></td>
-                        </tr>
-                    `;
-                    tbody.innerHTML += row;
-                });
-            } catch (err) {
-                console.error(err);
-                document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="color:red; text-align:center;">Server Error!</td></tr>';
-            }
+        if(verifiedApps.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; font-size: 20px;">No verified groups ready for allocation.</td></tr>';
+            return;
         }
 
-        async function viewDocs(groupId) {
+        verifiedApps.forEach((app, index) => {
+            const avg = parseFloat(app.avg_cgpa).toFixed(2);
+            const row = `
+                <tr>
+                    <td><span class="rank-badge">${index + 1}</span></td>
+                    <td>
+                        <strong style="font-size: 19px;">${app.group_code}</strong><br>
+                        <small style="color:#718096; font-size: 14px;">${app.member_count} Members (Batch ${app.batch})</small>
+                    </td>
+                    <td style="font-weight:bold; color:#2d3748; font-size: 19px;">${avg}</td>
+                    <td>
+                        <span class="badge-pref">1: ${app.pref_room_1}</span>
+                        <span class="badge-pref">2: ${app.pref_room_2}</span>
+                    </td>
+                    <td>
+                        <button onclick="viewDocs(${app.group_id})" class="btn-verify" style="background:#3182ce;">
+                            <i class="fa-solid fa-file-pdf"></i> Review Again
+                        </button>
+                    </td>
+                    <td><span style="color:#38b2ac; font-weight:bold;">READY</span></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    } catch (err) {
+        document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="color:red; text-align:center; padding: 40px;">Server Error!</td></tr>';
+    }
+}
+
+        async function viewDocs(groupId, appId) {
             try {
                 const res = await fetch(`${API_BASE}/admin/group-docs/${groupId}`);
                 const members = await res.json();
@@ -157,45 +279,48 @@
                     </div>
                 `).join('');
                 
+                // Link update functions to buttons
+                document.getElementById('verifyBtn').onclick = () => updateAppStatus(appId, 'verified');
+                document.getElementById('rejectBtn').onclick = () => updateAppStatus(appId, 'rejected');
+
                 modal.style.display = 'flex';
-            } catch (err) {
-                alert("Error fetching documents");
-            }
+            } catch (err) { alert("Error fetching documents."); }
         }
 
-        function closeModal() {
-            document.getElementById('docModal').style.display = 'none';
+        async function updateAppStatus(appId, newStatus) {
+            if(!confirm(`Mark this application as ${newStatus.toUpperCase()}?`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/verify-app/${appId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    alert(`Application ${newStatus}!`);
+                    closeModal();
+                    loadApps(); 
+                } else {
+                    alert("Update failed: " + data.message);
+                }
+            } catch (e) { alert("Server Connection Error"); }
         }
+
+        function closeModal() { document.getElementById('docModal').style.display = 'none'; }
 
         async function runAutoAllocation() {
-            if(!confirm("⚠️ ATTENTION: This will trigger the Strict Isolation Algorithm. It will assign rooms based on exact vacancy matches. Proceed?")) return;
-
+            if(!confirm("⚠️ Trigger the Strict Isolation Algorithm? This will only process VERIFIED applications. Proceed?")) return;
             try {
                 const res = await fetch(`${API_BASE}/admin/auto-allocate`, { method: 'POST' });
                 const data = await res.json();
-                
-                if(data.success) {
-                    alert("🎉 Success: " + data.message);
-                    loadApps(); 
-                } else {
-                    alert("Allocation Failed: " + data.message);
-                }
+                if(data.success) { alert("🎉 Success: " + data.message); loadApps(); }
+                else { alert("Allocation Failed: " + data.message); }
             } catch (e) { alert("Server Connection Error"); } 
         }
 
-        function logout() { 
-            localStorage.removeItem('admin'); 
-            window.location.href='adminlogin.html'; 
-        }
-
-        // Initialize
+        function logout() { localStorage.removeItem('admin'); window.location.href='adminlogin.html'; }
         loadApps();
-
-        // Close modal if clicking outside content
-        window.onclick = function(event) {
-            const modal = document.getElementById('docModal');
-            if (event.target == modal) closeModal();
-        }
+        window.onclick = (e) => { if (e.target == document.getElementById('docModal')) closeModal(); }
     </script>
 </body>
 </html>

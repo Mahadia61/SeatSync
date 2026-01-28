@@ -6,14 +6,18 @@
     <title>Admin Login | SeatSync</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
         :root {
+            /* Darker, professional admin palette */
             --admin-bg: #0f172a; 
             --card-bg: #1e293b;  
             --accent: #38b2ac;   
             --accent-hover: #319795;
             --text-light: #f8fafc;
             --text-muted: #94a3b8;
+            --input-bg: #0f172a;
+            --border-color: #334155;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -51,8 +55,8 @@
         
         .input-field {
             width: 100%; padding: 14px 15px 14px 45px; 
-            border: 1px solid #334155; border-radius: 12px;
-            background: #0f172a;
+            border: 1px solid var(--border-color); border-radius: 12px;
+            background: var(--input-bg);
             font-size: 15px; color: white; transition: 0.3s;
         }
 
@@ -92,7 +96,7 @@
 
     <div class="login-card">
         <div class="logo">
-            <i class="fa-solid fa-user-shield"></i> Login
+            <i class="fa-solid fa-user-shield"></i> Admin Login
         </div>
 
         <p id="error-message" class="error-msg"></p>
@@ -116,7 +120,7 @@
         <button onclick="adminLogin()" class="btn-login">Login</button>
         
         <a href="index.html" class="back-link">
-            <i class="fa-solid fa-arrow-left"></i> Back to Student Login
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
         </a>
     </div>
 

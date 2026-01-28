@@ -31,24 +31,19 @@
         .card-icon { font-size: 40px; color: var(--theme-color); margin-bottom: 15px; }
         .card-title { font-weight: 600; color: var(--text-dark); margin-bottom: 5px; }
         .card-desc { font-size: 13px; color: #718096; }
-
     </style>
 </head>
 <body>
 
     <aside class="sidebar">
-    <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
-    <nav>
-        <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
-        <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
-        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
-        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
-        <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
-    </nav>
-    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-    </a>
-</aside>
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <nav>
+            <a href="dashboard.html" class="menu-link active"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
+            <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+            <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+            <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        </nav>
         <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
             <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
         </a>
@@ -87,18 +82,17 @@
 
         document.getElementById('welcome-msg').innerText = `Welcome, ${user.full_name}!`;
 
-        // --- NEW: AUTO STATUS CHECK ---
         async function checkStatus() {
             try {
-                // Ask the server: "Do I have a room?"
+                // Hits the status endpoint in server.js
                 const res = await fetch(`http://localhost:5000/api/student/status/${user.id}`);
                 const data = await res.json();
                 
                 const appCard = document.getElementById('application-card');
 
                 if (data.status === 'approved') {
-                    // 🎉 GREEN CARD (ALLOCATED)
-                    appCard.onclick = null; // Disable clicking
+                    // 🎉 ALLOCATED: Show Room Number and change color to Green
+                    appCard.onclick = null; 
                     appCard.style.background = "#C6F6D5"; 
                     appCard.style.border = "2px solid #38A169";
                     appCard.innerHTML = `
@@ -109,8 +103,21 @@
                         </div>
                     `;
                 } 
+                else if (data.status === 'verified') {
+                    // 🛡️ VERIFIED: Show Blue card after Admin manual PDF check
+                    appCard.onclick = null;
+                    appCard.style.background = "#EBF8FF"; 
+                    appCard.style.border = "2px solid #3182ce";
+                    appCard.innerHTML = `
+                        <i class="fa-solid fa-file-circle-check card-icon" style="color: #3182ce;"></i>
+                        <div class="card-title" style="color: #2c5282;">Documents Verified</div>
+                        <div class="card-desc" style="color: #2c5282;">
+                            Admin has verified your CGPA. Waiting for the final allocation run.
+                        </div>
+                    `;
+                }
                 else if (data.status === 'pending') {
-                    // ⏳ YELLOW CARD (PENDING)
+                    // ⏳ PENDING: Show Yellow card upon initial submission
                     appCard.onclick = null;
                     appCard.style.background = "#FEFCBF"; 
                     appCard.style.border = "2px solid #D69E2E";
@@ -118,7 +125,19 @@
                         <i class="fa-solid fa-clock card-icon" style="color: #D69E2E;"></i>
                         <div class="card-title" style="color: #744210;">Pending</div>
                         <div class="card-desc" style="color: #744210;">
-                            Waiting for Admin approval...
+                            Waiting for Admin to verify your uploaded PDFs...
+                        </div>
+                    `;
+                }
+                else if (data.status === 'rejected') {
+                    // ❌ REJECTED: Show Red card if documents don't match
+                    appCard.style.background = "#FFF5F5"; 
+                    appCard.style.border = "2px solid #C53030";
+                    appCard.innerHTML = `
+                        <i class="fa-solid fa-circle-xmark card-icon" style="color: #C53030;"></i>
+                        <div class="card-title" style="color: #C53030;">Rejected</div>
+                        <div class="card-desc" style="color: #C53030;">
+                            Your documents were rejected. Please contact support or re-apply.
                         </div>
                     `;
                 }
@@ -132,7 +151,6 @@
             window.location.href = 'index.html';
         }
 
-        // Run the check immediately
         checkStatus();
     </script>
 </body>

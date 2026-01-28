@@ -9,7 +9,7 @@ The system allows students to form groups, select room preferences, and receive 
 ## 🚀 Key Features
 
 ### 🎓 For Students
-* **Dynamic Group Formation:** Create groups of 1, 2, or 4 members.
+* **Dynamic Group Formation:** Create groups of 1, 2, 3 or 4 members.
 * **Real-time Availability:** View room capacity and status before applying.
 * **Smart Application:** Submit up to **4 Room Preferences**.
 * **Live Dashboard:** Track application status (Pending → Allocated).
