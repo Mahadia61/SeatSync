@@ -4,32 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration | SeatSync</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <style>
-        :root {
-            --primary-bg: #E8F6F4;
-            --theme-color: #1a5f5f;
-            --input-bg: #eff3f9;
-            --border-radius: 8px;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--primary-bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 40px 20px; }
-        .form-container { background: white; width: 100%; max-width: 500px; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        .header { text-align: center; margin-bottom: 30px; }
-        .logo { font-size: 32px; font-weight: 700; color: var(--theme-color); margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .subtitle { color: #4a5568; font-size: 28px; font-weight: 600; margin-top: 5px; }
-        .form-group { margin-bottom: 20px; }
-        .label { display: block; font-weight: 600; font-size: 14px; color: #1a202c; margin-bottom: 8px; }
-        .input-field { width: 100%; padding: 12px 16px; background-color: var(--input-bg); border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; color: #4a5568; outline: none; transition: all 0.2s; }
-        .input-field:focus { border-color: var(--theme-color); background-color: white; box-shadow: 0 0 0 3px rgba(26, 95, 95, 0.1); }
-        .submit-btn { width: 100%; padding: 14px; background-color: var(--theme-color); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
-        .submit-btn:hover { background-color: #134e4e; }
-        .footer-link { text-align: center; margin-top: 20px; font-size: 13px; color: #718096; }
-        .footer-link a { color: var(--theme-color); text-decoration: none; font-weight: 600; }
-        .error-msg { color: red; font-size: 12px; text-align: center; display: none; margin-top: 10px; }
-    </style>
+    
+    
+    
 </head>
 <body>
 
@@ -87,7 +65,7 @@
     <input type="password" id="password" class="input-field" placeholder="Create a password" autocomplete="new-password" required>
 </div>
 
-        <button onclick="handleSignup()" class="submit-btn">Register</button>
+        <button class="submit-btn">Register</button>
         <p id="error-msg" class="error-msg"></p>
 
         <div class="footer-link">
@@ -95,52 +73,7 @@
         </div>
     </div>
 
-    <script>
-        async function handleSignup() {
-            // 1. Gather data from inputs
-            const data = {
-                full_name: document.getElementById('full_name').value,
-                department: document.getElementById('department').value,
-                university_id: document.getElementById('university_id').value,
-                batch: document.getElementById('batch').value,
-                email: document.getElementById('email').value,
-                password: document.getElementById('password').value
-            };
-
-            const errorMsg = document.getElementById('error-msg');
-            errorMsg.style.display = 'none';
-
-            // Simple validation
-            if (!data.full_name || !data.university_id || !data.email || !data.password) {
-                errorMsg.innerText = "Please fill in all fields";
-                errorMsg.style.display = 'block';
-                return;
-            }
-
-            try {
-                // 2. Send to Backend
-                const response = await fetch('http://localhost:5000/api/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert("Registration Successful! Please Login.");
-                    window.location.href = 'index.html'; 
-                } else {
-                    errorMsg.innerText = result.message;
-                    errorMsg.style.display = 'block';
-                }
-            } catch (error) {
-                console.error("Error:", error);
-                errorMsg.innerText = "Server Error. Is the backend running?";
-                errorMsg.style.display = 'block';
-            }
-        }
-    </script>
+    
 
 </body>
 </html>

@@ -4,66 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SeatSync | Hall Seat Allocation System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-teal: #2D726E; 
-            --hover-teal: #245c58;
-            --bg-light: #F0F9F8;
-            --white: #ffffff;
-            --text-dark: #2c3e50;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
-        body { background-color: var(--bg-light); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; }
-
-        /* --- Navigation --- */
-        nav {
-            background: var(--white);
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .logo { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 700; color: var(--primary-teal); text-decoration: none; }
-        .nav-links a { text-decoration: none; color: var(--text-dark); margin-left: 20px; font-weight: 500; transition: 0.3s; }
-        .nav-links a:hover { color: var(--primary-teal); }
-
-        /* --- Hero Section --- */
-        .hero { position: relative; padding: 2rem 5% 5rem 5%; display: flex; align-items: center; justify-content: space-between; min-height: 70vh; z-index: 1; }
-
-        .hero-content { max-width: 600px; }
-        .hero-content h1 { font-size: 3.8rem; line-height: 1.1;margin-top: 0; margin-bottom: 1rem; color: var(--primary-teal); font-weight: 800; }
-        .hero-content p { font-size: 1.15rem; margin-bottom: 2.5rem; color: #4a5568; }
-
-        .btn-main { padding: 1rem 2.5rem; border-radius: 10px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; display: inline-block; }
-        .btn-primary { background: var(--primary-teal); color: white; box-shadow: 0 4px 14px rgba(45, 114, 110, 0.3); }
-        .btn-primary:hover { transform: translateY(-3px); background: var(--hover-teal); }
-        .btn-outline { border: 2px solid var(--primary-teal); color: var(--primary-teal); }
-        .btn-outline:hover { transform: translateY(-3px); background: var(--primary-teal); color: white; }
-
-        .hero-image img { width: 100%; max-width: 600px; border-radius: 30px; box-shadow: 30px 30px 60px rgba(0,0,0,0.05); }
-
-        /* --- Stats Boxes --- */
-        .stats-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; padding: 0 5%; margin-top: -60px; position: relative; z-index: 2; }
-        .stat-card { background: var(--white); padding: 2.5rem 1.5rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(45, 114, 110, 0.08); border: 1px solid rgba(45, 114, 110, 0.05); }
-        .stat-card h3 { font-size: 2.4rem; color: var(--primary-teal); margin-bottom: 8px; font-weight: 700; }
-
-        /* --- Content Sections --- */
-        .content-section { padding: 6rem 10%; background: var(--white); margin-top: 4rem; }
-        .section-title { color: var(--primary-teal); font-size: 2.5rem; margin-bottom: 2rem; text-align: center; font-weight: 700; }
-        .faq-item { margin-bottom: 20px; padding: 20px; background: white; border-radius: 10px; border-left: 4px solid var(--primary-teal); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-
-        footer { text-align: center; padding: 3rem; background: var(--white); border-top: 1px solid #edf2f7; }
-
-        @media (max-width: 992px) { .hero { flex-direction: column; text-align: center; } .hero-content h1 { font-size: 2.8rem; } .stats-wrapper { margin-top: 2rem; } }
-    </style>
+    
+    
+    
 </head>
 <body>
 
@@ -83,11 +26,8 @@
             <p>Welcome to the SeatSync portal, designed for streamlined hall room allocation at Shamsen Nahar Khan Hall. Secure your room through our transparent, batch-point-based automated engine and track live vacancies with ease.</p>
             <div class="cta-buttons">
                 <a href="signup.html" class="btn-main btn-primary">Sign Up</a>
-                <a href="login.html" class="btn-main btn-outline" style="margin-left: 10px;">Login</a>
+                <a href="login.html" class="btn-main btn-outline">Login</a>
             </div>
-        </div>
-        <div class="hero-image">
-            <img src="https://i0.wp.com/cuap.ac.in/wp-content/uploads/2025/05/Hostel-Room-scaled.jpg?fit=2560%2C1707&ssl=1" alt="Dorm Illustration">
         </div>
     </section>
 
@@ -100,21 +40,21 @@
 
     <section id="about" class="content-section">
         <h2 class="section-title">About Us</h2>
-        <div style="max-width: 900px; margin: 0 auto; color: #4a5568;">
-            <p style="margin-bottom: 20px;">SeatSync is designed to modernize the hall room allotment process for university students. Traditionally, manual applications and notice boards made the process slow and prone to errors.</p>
+        <div>
+            <p>SeatSync is designed to modernize the hall room allotment process for university students. Traditionally, manual applications and notice boards made the process slow and prone to errors.</p>
             <p>Our goal is to ensure transparency through a batch-point scoring system and an automated "Exact Match" algorithm that ensures no hall space is wasted.</p>
         </div>
     </section>
 
-    <section id="faq" class="content-section" style="background: var(--bg-light);">
+    <section id="faq" class="content-section">
         <h2 class="section-title">Frequently Asked Questions</h2>
-        <div style="max-width: 900px; margin: 0 auto;">
+        <div>
             <div class="faq-item">
-                <h4 style="color: var(--primary-teal);">1. How are rooms allocated?</h4>
+                <h4>1. How are rooms allocated?</h4>
                 <p>Rooms are allocated based on your group's Average Batch Score and CGPA. Larger groups are processed first to ensure full hall utilization.</p>
             </div>
             <div class="faq-item">
-                <h4 style="color: var(--primary-teal);">2. What is the "Exact Match" rule?</h4>
+                <h4>2. What is the "Exact Match" rule?</h4>
                 <p>A group of size N will only be allocated to a room that has exactly N vacant seats. This ensures that groups stay together.</p>
             </div>
         </div>
@@ -124,24 +64,6 @@
         <p>&copy; 2026 SeatSync - Hall Seat Allocation System. All Rights Reserved.</p>
     </footer>
 
-    <script>
-        // FUNCTION TO FETCH LIVE VACANCIES FROM BACKEND
-        async function fetchLiveStats() {
-            try {
-                // Fetch room data from backend API
-                const res = await fetch('http://localhost:5000/api/rooms');
-                const rooms = await res.json();
-                
-                // Calculate actual vacancy from the rooms table
-                const totalVacancy = rooms.reduce((acc, room) => acc + (room.capacity - room.current_occupancy), 0);
-                document.getElementById('live-vacancy').innerText = totalVacancy;
-                
-                
-            } catch (e) { 
-                document.getElementById('live-vacancy').innerText = "50"; 
-            }
-        }
-        fetchLiveStats();
-    </script>
+    
 </body>
 </html>

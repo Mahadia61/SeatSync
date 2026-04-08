@@ -4,71 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | SeatSync</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <style>
-        :root {
-            --primary-bg: #E8F6F4;
-            --theme-color: #2C7A7B;
-            --theme-hover: #236363;
-            --text-dark: #2D3748;
-            --text-muted: #718096;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-
-        body {
-            background-color: var(--primary-bg);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .login-card {
-            background: white;
-            width: 100%;
-            max-width: 400px;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-
-        .logo {
-            font-size: 26px; font-weight: 700; color: var(--theme-color);
-            margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;
-        }
-
-        .form-group { text-align: left; margin-bottom: 20px; }
-        .label { display: block; font-size: 13px; font-weight: 500; color: var(--text-dark); margin-bottom: 5px; }
-
-        .input-wrapper { position: relative; }
-        .input-field {
-            width: 100%; padding: 12px 15px 12px 40px; 
-            border: 1px solid #e2e8f0; border-radius: 8px;
-            font-size: 14px; color: var(--text-dark); transition: 0.3s;
-        }
-
-        .field-icon {
-            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-            color: var(--text-muted); font-size: 14px;
-        }
-
-        .btn-login {
-            width: 100%; padding: 12px; background-color: var(--theme-color);
-            color: white; border: none; border-radius: 8px;
-            font-weight: 600; cursor: pointer; font-size: 15px; margin-top: 10px;
-            transition: 0.2s;
-        }
-
-        .btn-login:hover { background-color: var(--theme-hover); }
-        .footer-links { margin-top: 20px; font-size: 13px; color: var(--text-muted); }
-        .footer-links a { color: var(--theme-color); text-decoration: none; font-weight: 600; }
-        .error-msg { color: red; font-size: 12px; margin-top: 10px; display: none; }
-    </style>
+    
+    
+    
 </head>
 <body>
 
@@ -91,55 +30,23 @@
                 <i class="fa-solid fa-lock field-icon"></i>
                 <input type="password" id="password" class="input-field" placeholder="••••••••" autocomplete="new-password" required>
             </div>
-            <div style="text-align: right; margin-top: 5px;">
-                <a href="#" style="font-size: 12px; color: var(--text-muted); text-decoration: none;">Forgot Password?</a>
+            <div>
+                <a href="#">Forgot Password?</a>
             </div>
         </div>
 
         <p id="error-message" class="error-msg">Invalid ID or Password!</p>
-        <button onclick="handleLogin()" class="btn-login">Login</button>
+        <button class="btn-login">Login</button>
         
         <div class="footer-links">
             Don't have an account? <a href="signup.html">Register Now</a>
         </div>
 
-        <a href="adminlogin.html" style="margin-top: 30px; display: block; font-size: 12px; color: var(--text-muted); text-decoration: none;">
+        <a href="adminlogin.html">
             <i class="fa-solid fa-user-shield"></i> Admin Login
         </a>
     </div>
 
-    <script>
-        async function handleLogin() {
-            const id = document.getElementById('student_id').value;
-            const pass = document.getElementById('password').value;
-            const errorMsg = document.getElementById('error-message');
-            errorMsg.style.display = 'none';
-
-            if(!id || !pass) {
-                alert("Please fill in all fields");
-                return;
-            }
-
-            try {
-                const response = await fetch('http://localhost:5000/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ university_id: id, password: pass })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = 'dashboard.html'; 
-                } else {
-                    errorMsg.innerText = data.message || "Login Failed";
-                    errorMsg.style.display = 'block';
-                }
-            } catch (error) {
-                alert("Server error! Is the backend running?");
-            }
-        }
-    </script>
+    
 </body>
 </html>

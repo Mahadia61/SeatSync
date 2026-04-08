@@ -23,9 +23,9 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
-// ==========================================
+
 // STUDENT ROUTES
-// ==========================================
+
 
 // 1. LOGIN
 app.post('/api/login', async (req, res) => {
@@ -164,9 +164,9 @@ app.get('/api/student/status/:userId', async (req, res) => {
     } catch (error) { res.status(500).json({ error: "Server Error" }); }
 });
 
-// ==========================================
+
 // ADMIN ROUTES
-// ==========================================
+
 
 // A. ADMIN LOGIN
 app.post('/api/admin/login', async (req, res) => {
