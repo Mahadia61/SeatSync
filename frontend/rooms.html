@@ -56,7 +56,7 @@
         <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
         <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
     </nav>
-    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+    <a href="#" class="menu-link" style="margin-top: auto;">
         <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
     </a>
 </aside>
@@ -68,55 +68,6 @@
         </div>
     </main>
 
-    <script>
-        // 1. Fetch Room Data from Backend
-        async function loadRooms() {
-            try {
-                const response = await fetch('http://localhost:5000/api/rooms');
-                const rooms = await response.json();
-                
-                const container = document.getElementById('rooms-container');
-                container.innerHTML = ''; 
-
-                rooms.forEach(room => {
-                    const isFull = room.current_occupancy >= room.capacity;
-                    const statusClass = isFull ? 'status-full' : 'status-available';
-                    const statusText = isFull ? 'FULL' : 'AVAILABLE';
-
-                    const card = `
-                        <div class="room-card">
-                            <div class="room-header">Room ${room.room_number}</div>
-                            <div class="room-body">
-                                <div class="stat-row">
-                                    <span><i class="fa-solid fa-layer-group"></i> Floor:</span>
-                                    <strong>${room.floor}</strong>
-                                </div>
-                                <div class="stat-row">
-                                    <span><i class="fa-solid fa-users"></i> Capacity:</span>
-                                    <strong>${room.capacity}</strong>
-                                </div>
-                                <div class="stat-row">
-                                    <span><i class="fa-solid fa-user-check"></i> Occupied:</span>
-                                    <strong>${room.current_occupancy} / ${room.capacity}</strong>
-                                </div>
-                                <span class="status-badge ${statusClass}">${statusText}</span>
-                            </div>
-                        </div>
-                    `;
-                    container.innerHTML += card;
-                });
-
-            } catch (error) {
-                console.error("Error:", error);
-                document.getElementById('rooms-container').innerHTML = "<p style='color:red'>Server Error! Is the backend running?</p>";
-            }
-        }
-
-        function handleLogout() {
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
-        }
-        loadRooms();
-    </script>
+    
 </body>
 </html>

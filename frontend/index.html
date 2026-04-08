@@ -124,24 +124,6 @@
         <p>&copy; 2026 SeatSync - Hall Seat Allocation System. All Rights Reserved.</p>
     </footer>
 
-    <script>
-        // FUNCTION TO FETCH LIVE VACANCIES FROM BACKEND
-        async function fetchLiveStats() {
-            try {
-                // Fetch room data from backend API
-                const res = await fetch('http://localhost:5000/api/rooms');
-                const rooms = await res.json();
-                
-                // Calculate actual vacancy from the rooms table
-                const totalVacancy = rooms.reduce((acc, room) => acc + (room.capacity - room.current_occupancy), 0);
-                document.getElementById('live-vacancy').innerText = totalVacancy;
-                
-                
-            } catch (e) { 
-                document.getElementById('live-vacancy').innerText = "50"; 
-            }
-        }
-        fetchLiveStats();
-    </script>
+    
 </body>
 </html>

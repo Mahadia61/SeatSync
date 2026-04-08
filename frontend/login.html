@@ -97,7 +97,7 @@
         </div>
 
         <p id="error-message" class="error-msg">Invalid ID or Password!</p>
-        <button onclick="handleLogin()" class="btn-login">Login</button>
+        <button class="btn-login">Login</button>
         
         <div class="footer-links">
             Don't have an account? <a href="signup.html">Register Now</a>
@@ -108,38 +108,6 @@
         </a>
     </div>
 
-    <script>
-        async function handleLogin() {
-            const id = document.getElementById('student_id').value;
-            const pass = document.getElementById('password').value;
-            const errorMsg = document.getElementById('error-message');
-            errorMsg.style.display = 'none';
-
-            if(!id || !pass) {
-                alert("Please fill in all fields");
-                return;
-            }
-
-            try {
-                const response = await fetch('http://localhost:5000/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ university_id: id, password: pass })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = 'dashboard.html'; 
-                } else {
-                    errorMsg.innerText = data.message || "Login Failed";
-                    errorMsg.style.display = 'block';
-                }
-            } catch (error) {
-                alert("Server error! Is the backend running?");
-            }
-        }
-    </script>
+    
 </body>
 </html>

@@ -116,47 +116,13 @@
             </div>
         </div>
 
-        <button onclick="adminLogin()" class="btn-login">Login</button>
+        <button class="btn-login">Login</button>
         
         <a href="index.html" class="back-link">
             <i class="fa-solid fa-arrow-left"></i> Back to Home
         </a>
     </div>
 
-    <script>
-        async function adminLogin() {
-            const id = document.getElementById('admin_id').value;
-            const pass = document.getElementById('admin_pass').value;
-            const errorMsg = document.getElementById('error-message');
-            
-            errorMsg.style.display = 'none';
-
-            if(!id || !pass) {
-                errorMsg.innerText = "Please fill in all fields.";
-                errorMsg.style.display = 'block';
-                return;
-            }
-
-            try {
-                const res = await fetch('http://localhost:5000/api/admin/login', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ university_id: id, password: pass })
-                });
-                const data = await res.json();
-                
-                if(data.success) {
-                    localStorage.setItem('admin', JSON.stringify(data.user));
-                    window.location.href = 'admindashboard.html'; 
-                } else {
-                    errorMsg.innerText = data.message;
-                    errorMsg.style.display = 'block';
-                }
-            } catch (err) {
-                errorMsg.innerText = "Connection error.";
-                errorMsg.style.display = 'block';
-            }
-        }
-    </script>
+    
 </body>
 </html>

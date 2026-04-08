@@ -113,7 +113,7 @@
         <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
         <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
     </nav>
-    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+    <a href="#" class="menu-link" style="margin-top: auto;">
         <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
     </a>
 </aside>
@@ -126,7 +126,7 @@
                 <p class="page-subtitle">Form your team. <strong>CGPA entry happens in the next step.</strong></p>
             </div>
             
-            <div id="group-id-badge" class="group-id-badge" style="display:none;" onclick="copyGroupCode()">
+            <div id="group-id-badge" class="group-id-badge" style="display:none;">
                 <i class="fa-regular fa-copy"></i> ID: <span id="display-group-code">...</span>
             </div>
         </div>
@@ -136,10 +136,10 @@
             <h2 style="margin-bottom: 10px; color: var(--text-dark);">You are not in a group yet</h2>
             <p style="color: var(--text-muted); margin-bottom: 30px;">Start a new group as a leader, or join your friends using their code.</p>
             
-            <button class="btn-create" onclick="createGroup()">
+            <button class="btn-create">
                 <i class="fa-solid fa-plus"></i> Create Group
             </button>
-            <button class="btn-join" onclick="joinGroup()">
+            <button class="btn-join">
                 <i class="fa-solid fa-right-to-bracket"></i> Join Group
             </button>
         </div>
@@ -161,7 +161,7 @@
             <div class="members-container">
                 <div class="container-header">
                     <div class="ch-title">GROUP ROSTER</div>
-                    <button class="add-btn" onclick="copyGroupCode()"><i class="fa-solid fa-share-nodes"></i> INVITE MEMBER</button>
+                    <button class="add-btn"><i class="fa-solid fa-share-nodes"></i> INVITE MEMBER</button>
                 </div>
 
                 <table class="members-table" id="membersTable">
@@ -183,7 +183,7 @@
                     <h4><i class="fa-solid fa-triangle-exclamation"></i> FINALIZE GROUP SIZE</h4>
                     <p>Locking this group will fix your size. You cannot change members after this.</p>
                 </div>
-                <button class="lock-btn" onclick="lockGroup()">
+                <button class="lock-btn">
                     <i class="fa-solid fa-lock"></i> LOCK & GO TO APPLICATION
                 </button>
             </div>
@@ -191,139 +191,6 @@
 
     </main>
 
-    <script>
-        const API_BASE = 'http://localhost:5000/api';
-        const user = JSON.parse(localStorage.getItem('user'));
-        let currentGroupCode = "";
-
-        // 1. Check Login
-        if (!user) {
-            window.location.href = 'index.html';
-        }
-
-        // 2. Initialize Page
-        async function init() {
-            try {
-                const res = await fetch(`${API_BASE}/my-group/${user.id}`);
-                const data = await res.json();
-
-                if (data.hasGroup) {
-                    // Show Group View
-                    document.getElementById('no-group-view').style.display = 'none';
-                    document.getElementById('has-group-view').style.display = 'block';
-                    document.getElementById('group-id-badge').style.display = 'flex';
-
-                    // Populate Data
-                    currentGroupCode = data.group.group_code;
-                    document.getElementById('display-group-code').innerText = currentGroupCode;
-                    document.getElementById('groupBatch').innerText = data.group.batch;
-                    document.getElementById('groupSize').innerText = `${data.members.length} / 4`;
-
-                    // Populate Table
-                    const tbody = document.querySelector('#membersTable tbody');
-                    tbody.innerHTML = ''; 
-                    
-                    data.members.forEach(member => {
-                        const isMe = member.id === user.id;
-                        const isLeader = member.id === data.group.leader_id;
-                        
-                        const row = `
-                            <tr>
-                                <td>
-                                    ${member.full_name} 
-                                    ${isLeader ? '<span class="role-badge">LEADER</span>' : ''}
-                                </td>
-                                <td>${member.university_id}</td>
-                                <td>${member.batch}</td>
-                                <td>
-                                    ${isMe ? '<span style="color:#2C7A7B; font-weight:700;">YOU</span>' : 'MEMBER'}
-                                </td>
-                            </tr>
-                        `;
-                        tbody.innerHTML += row;
-                    });
-
-                } else {
-                    // Show No Group View
-                    document.getElementById('no-group-view').style.display = 'block';
-                    document.getElementById('has-group-view').style.display = 'none';
-                    document.getElementById('group-id-badge').style.display = 'none';
-                }
-            } catch (err) {
-                console.error("Error fetching group:", err);
-            }
-        }
-
-        // 3. Create Group Logic
-        async function createGroup() {
-            if(!confirm("Create a new group? You will be the LEADER.")) return;
-            
-            try {
-                const res = await fetch(`${API_BASE}/create-group`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ leader_id: user.id, batch: user.batch })
-                });
-                const data = await res.json();
-                
-                if(data.success) {
-                    alert("Group Created! Share your code: " + data.groupCode);
-                    location.reload();
-                } else {
-                    alert("Error: " + data.message);
-                }
-            } catch(e) { console.error(e); }
-        }
-
-        // 4. Join Group Logic
-        async function joinGroup() {
-            const code = prompt("Enter the Group Code (e.g. G-9281):");
-            if(!code) return;
-
-            try {
-                const res = await fetch(`${API_BASE}/join-group`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, group_code: code })
-                });
-                const data = await res.json();
-
-                if(data.success) {
-                    alert("Successfully joined!");
-                    location.reload();
-                } else {
-                    alert("Join Failed: " + data.message);
-                }
-            } catch(e) { console.error(e); }
-        }
-
-        // 5. Helper: Copy Code
-        function copyGroupCode() {
-            if(currentGroupCode) {
-                alert(`Group Code: ${currentGroupCode}\n\nShare this code with your friends so they can join!`);
-            }
-        }
-function lockGroup() {
-    // Count the number of rows in the table body
-    const memberCount = document.querySelectorAll('#membersTable tbody tr').length;
     
-    if (memberCount < 1) {
-        alert("You cannot apply with an empty group!");
-        return;
-    }
-
-    if(confirm(`⚠️ You are about to apply with ${memberCount} member(s).\n\nAre you sure you want to proceed?`)) {
-        window.location.href = 'application.html';
-    }
-}
-
-        function handleLogout() {
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
-        }
-
-        // Run on Load
-        init();
-    </script>
 </body>
 </html>

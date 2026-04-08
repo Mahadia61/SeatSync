@@ -166,7 +166,7 @@
                 <label>Capacity</label>
                 <input type="number" id="new_capacity">
             </div>
-            <button class="btn-add" onclick="addNewRoom()">
+            <button class="btn-add">
                 <i class="fa-solid fa-plus"></i> Add Room
             </button>
         </div>
@@ -175,66 +175,6 @@
         <div class="room-grid" id="roomGrid"></div>
     </div>
 
-    <script>
-        const API_BASE = 'http://localhost:5000/api';
-
-        async function addNewRoom() {
-            const roomNo = document.getElementById('new_room_no').value;
-            const floor = document.getElementById('new_floor').value;
-            const cap = document.getElementById('new_capacity').value;
-
-            if(!roomNo || !floor || !cap) {
-                alert("Please fill all fields");
-                return;
-            }
-
-            try {
-                const res = await fetch(`${API_BASE}/admin/add-room`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ room_number: roomNo, floor: floor, capacity: cap })
-                });
-
-                const data = await res.json();
-                if(data.success) { 
-                    alert("🎉 Success: Room Added!"); 
-                    document.getElementById('new_room_no').value = '';
-                    document.getElementById('new_floor').value = '';
-                    document.getElementById('new_capacity').value = '';
-                    loadRooms(); 
-                }
-            } catch (err) {
-                alert("Server Connection Error");
-            }
-        }
-
-        async function loadRooms() {
-            try {
-                const res = await fetch(`${API_BASE}/rooms`);
-                const rooms = await res.json();
-                const container = document.getElementById('roomGrid');
-                container.innerHTML = '';
-                
-                if(rooms.length === 0) {
-                    container.innerHTML = '<p style="font-size: 18px; color: #64748b;">No rooms found in database.</p>';
-                    return;
-                }
-
-                rooms.forEach(room => {
-                    container.innerHTML += `
-                        <div class="room-card">
-                            <h3>Room ${room.room_number}</h3>
-                            <div class="room-info"><span>Floor</span> <b>${room.floor}</b></div>
-                            <div class="room-info"><span>Total Capacity</span> <b>${room.capacity}</b></div>
-                            <div class="room-info"><span>Occupied Status</span> <b>${room.current_occupancy || 0} / ${room.capacity}</b></div>
-                        </div>`;
-                });
-            } catch (err) {
-                console.error("Failed to load rooms:", err);
-                document.getElementById('roomGrid').innerHTML = '<p style="color:red;">Error connecting to server.</p>';
-            }
-        }
-        loadRooms();
-    </script>
+    
 </body>
 </html>

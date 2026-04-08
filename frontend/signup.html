@@ -87,7 +87,7 @@
     <input type="password" id="password" class="input-field" placeholder="Create a password" autocomplete="new-password" required>
 </div>
 
-        <button onclick="handleSignup()" class="submit-btn">Register</button>
+        <button class="submit-btn">Register</button>
         <p id="error-msg" class="error-msg"></p>
 
         <div class="footer-link">
@@ -95,52 +95,7 @@
         </div>
     </div>
 
-    <script>
-        async function handleSignup() {
-            // 1. Gather data from inputs
-            const data = {
-                full_name: document.getElementById('full_name').value,
-                department: document.getElementById('department').value,
-                university_id: document.getElementById('university_id').value,
-                batch: document.getElementById('batch').value,
-                email: document.getElementById('email').value,
-                password: document.getElementById('password').value
-            };
-
-            const errorMsg = document.getElementById('error-msg');
-            errorMsg.style.display = 'none';
-
-            // Simple validation
-            if (!data.full_name || !data.university_id || !data.email || !data.password) {
-                errorMsg.innerText = "Please fill in all fields";
-                errorMsg.style.display = 'block';
-                return;
-            }
-
-            try {
-                // 2. Send to Backend
-                const response = await fetch('http://localhost:5000/api/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert("Registration Successful! Please Login.");
-                    window.location.href = 'index.html'; 
-                } else {
-                    errorMsg.innerText = result.message;
-                    errorMsg.style.display = 'block';
-                }
-            } catch (error) {
-                console.error("Error:", error);
-                errorMsg.innerText = "Server Error. Is the backend running?";
-                errorMsg.style.display = 'block';
-            }
-        }
-    </script>
+    
 
 </body>
 </html>
