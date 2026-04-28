@@ -36,6 +36,7 @@
             z-index: 100; 
         }
         .sidebar h2 { margin-bottom: 40px; color: var(--accent-blue); font-size: 26px; font-weight: 800; }
+        .menu { display: flex; flex-direction: column; height: 100%; }
         .menu a { 
             display: block; 
             color: #94a3b8; 
@@ -149,7 +150,6 @@
         .member-row { border-bottom: 1px solid #edf2f7; padding: 20px 0; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
         .btn-view-pdf { background: #3182ce; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; }
         
-        /* New Styles for Modal Footer */
         .modal-footer { margin-top: 30px; padding-top: 20px; border-top: 2px solid #f1f5f9; text-align: right; }
         .btn-reject { background: #e53e3e; margin-right: 10px; }
         .btn-approve { background: #38b2ac; }
@@ -161,7 +161,7 @@
         <nav class="menu">
             <a href="#" class="active"><i class="fa-solid fa-list-check"></i> Applications</a>
             <a href="admin_rooms.html"><i class="fa-solid fa-bed"></i> Manage Rooms</a>
-            <a href="#" onclick="logout()" style="margin-top: auto;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            <a href="#" onclick="handleLogout()" style="margin-top: auto;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
         </nav>
     </div>
 
@@ -214,11 +214,23 @@
     </div>
 
     <script>
+    // 1. SECURITY GUARD (Must be first)
+    const adminToken = localStorage.getItem('adminToken');
+    const admin = JSON.parse(localStorage.getItem('admin'));
+
+    if (!adminToken || !admin || admin.role !== 'admin') {
+        localStorage.clear();
+        window.location.href = 'adminlogin.html';
+    }
+
     const API_BASE = 'http://localhost:5000/api';
 
+    // 2. Load Applications
     async function loadApps() {
         try {
-            const res = await fetch(`${API_BASE}/admin/applications`);
+            const res = await fetch(`${API_BASE}/admin/applications`, {
+                headers: { 'Authorization': `Bearer ${adminToken}` }
+            });
             const apps = await res.json();
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
@@ -230,7 +242,6 @@
 
             apps.forEach((app, index) => {
                 const avg = parseFloat(app.avg_cgpa).toFixed(2);
-                // Determine badge color and text based on status
                 let statusBadge = app.status === 'verified' 
                     ? `<span style="color:#38b2ac; font-weight:bold;">READY</span>`
                     : `<span style="color:#d69e2e; font-weight:bold;">PENDING</span>`;
@@ -240,7 +251,7 @@
                         <td><span class="rank-badge">${index + 1}</span></td>
                         <td>
                             <strong style="font-size: 19px;">${app.group_code}</strong><br>
-                            <small style="color:#718096; font-size: 14px;">${app.member_count} Members (Batch ${app.batch})</small>
+                            <small style="color:#718096; font-size: 14px;">${app.group_size} Members (Batch ${app.batch})</small>
                         </td>
                         <td style="font-weight:bold; color:#2d3748; font-size: 19px;">${avg}</td>
                         <td>
@@ -248,8 +259,8 @@
                             <span class="badge-pref">2: ${app.pref_room_2}</span>
                         </td>
                         <td>
-                            <button onclick="viewDocs(${app.group_id}, ${app.app_id})" class="btn-verify" style="background:#3182ce;">
-                                <i class="fa-solid fa-file-pdf"></i> View Documents
+                            <button onclick="viewDocs(${app.group_id}, ${app.id})" class="btn-verify" style="background:#3182ce;">
+                                <i class="fa-solid fa-file-pdf"></i> View Docs
                             </button>
                         </td>
                         <td>${statusBadge}</td>
@@ -262,9 +273,12 @@
         }
     }
 
+    // 3. View Group Docs
     async function viewDocs(groupId, appId) {
         try {
-            const res = await fetch(`${API_BASE}/admin/group-docs/${groupId}`);
+            const res = await fetch(`${API_BASE}/admin/group-docs/${groupId}`, {
+                headers: { 'Authorization': `Bearer ${adminToken}` }
+            });
             const members = await res.json();
             const modal = document.getElementById('docModal');
             const body = document.getElementById('modalBody');
@@ -281,7 +295,6 @@
                 </div>
             `).join('');
             
-            // Link update functions to the footer buttons inside the modal
             document.getElementById('verifyBtn').onclick = () => updateAppStatus(appId, 'verified');
             document.getElementById('rejectBtn').onclick = () => updateAppStatus(appId, 'rejected');
 
@@ -291,12 +304,16 @@
         }
     }
 
+    // 4. Update Status
     async function updateAppStatus(appId, newStatus) {
         if(!confirm(`Mark this application as ${newStatus.toUpperCase()}?`)) return;
         try {
             const res = await fetch(`${API_BASE}/admin/verify-app/${appId}`, {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${adminToken}`
+                },
                 body: JSON.stringify({ status: newStatus })
             });
             const data = await res.json();
@@ -305,20 +322,22 @@
                 closeModal();
                 loadApps(); 
             } else {
-                alert("Update failed: " + data.message);
+                alert("Update failed.");
             }
         } catch (e) { alert("Server Connection Error"); }
     }
 
-    function closeModal() { document.getElementById('docModal').style.display = 'none'; }
-
+    // 5. Run Auto Allocation
     async function runAutoAllocation() {
         if(!confirm("⚠️ Trigger the Strict Isolation Algorithm? This will only process VERIFIED applications. Proceed?")) return;
         try {
-            const res = await fetch(`${API_BASE}/admin/auto-allocate`, { method: 'POST' });
+            const res = await fetch(`${API_BASE}/admin/auto-allocate`, { 
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${adminToken}` }
+            });
             const data = await res.json();
             if(data.success) { 
-                alert("🎉 Success: " + data.message); 
+                alert("🎉 Allocation Complete!"); 
                 loadApps(); 
             } else { 
                 alert("Allocation Failed: " + data.message); 
@@ -326,7 +345,14 @@
         } catch (e) { alert("Server Connection Error"); } 
     }
 
-    function logout() { localStorage.removeItem('admin'); window.location.href='adminlogin.html'; }
+    function closeModal() { document.getElementById('docModal').style.display = 'none'; }
+
+    function handleLogout() {
+        localStorage.clear(); 
+        window.location.href = 'adminlogin.html';
+    }
+
+    // Initialize
     loadApps();
     window.onclick = (e) => { if (e.target == document.getElementById('docModal')) closeModal(); }
 </script>

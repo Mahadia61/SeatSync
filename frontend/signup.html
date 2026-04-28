@@ -96,6 +96,7 @@
     </div>
 
     <script>
+        const API_BASE = 'http://localhost:5000/api';
         async function handleSignup() {
             // 1. Gather data from inputs
             const data = {
@@ -119,7 +120,7 @@
 
             try {
                 // 2. Send to Backend
-                const response = await fetch('http://localhost:5000/api/signup', {
+                const response = await fetch(`${API_BASE}/signup`,  {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)

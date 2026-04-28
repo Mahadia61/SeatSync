@@ -30,9 +30,7 @@
             border-right: 1px solid var(--border-color); z-index: 100;
         }
         .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: var(--theme-color); margin-bottom: 50px; }
-        .menu { list-style: none; }
-        .menu-item { margin-bottom: 8px; }
-        .menu-link { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px; transition: 0.3s; }
+        .menu-link { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px; transition: 0.3s; margin-bottom: 8px; }
         .menu-link:hover, .menu-link.active { background-color: var(--theme-color); color: white; }
 
         /* Main Content */
@@ -77,8 +75,6 @@
         }
         
         .role-badge { background: #E6FFFA; color: var(--theme-color); padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 800; margin-left: 8px; }
-        .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 700; }
-        .remove-btn:hover { text-decoration: underline; }
 
         /* Action Bar */
         .action-bar { margin-top: 30px; background: #FFF5F5; border: 1px solid #FED7D7; padding: 25px; border-radius: var(--border-radius); display: flex; justify-content: space-between; align-items: center; }
@@ -105,18 +101,18 @@
 <body>
 
     <aside class="sidebar">
-    <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
-    <nav>
-        <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
-        <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
-        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
-        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
-        <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
-    </nav>
-    <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-    </a>
-</aside>
+        <div class="logo"><i class="fa-solid fa-building-columns"></i> SeatSync</div>
+        <nav>
+            <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="group.html" class="menu-link active"><i class="fa-solid fa-users"></i> My Group</a>
+            <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+            <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+            <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        </nav>
+        <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </a>
+    </aside>
 
     <main class="main-content">
         
@@ -174,7 +170,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
 
@@ -193,33 +189,35 @@
 
     <script>
         const API_BASE = 'http://localhost:5000/api';
+        
+        // 1. JWT Security Guard
+        const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
-        let currentGroupCode = "";
 
-        // 1. Check Login
-        if (!user) {
+        if (!token || !user) {
             window.location.href = 'index.html';
         }
 
-        // 2. Initialize Page
+        let currentGroupCode = "";
+
+        // 2. Initialize Page (Authenticated)
         async function init() {
             try {
-                const res = await fetch(`${API_BASE}/my-group/${user.id}`);
+                const res = await fetch(`${API_BASE}/my-group/${user.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
                 const data = await res.json();
 
                 if (data.hasGroup) {
-                    // Show Group View
                     document.getElementById('no-group-view').style.display = 'none';
                     document.getElementById('has-group-view').style.display = 'block';
                     document.getElementById('group-id-badge').style.display = 'flex';
 
-                    // Populate Data
                     currentGroupCode = data.group.group_code;
                     document.getElementById('display-group-code').innerText = currentGroupCode;
                     document.getElementById('groupBatch').innerText = data.group.batch;
                     document.getElementById('groupSize').innerText = `${data.members.length} / 4`;
 
-                    // Populate Table
                     const tbody = document.querySelector('#membersTable tbody');
                     tbody.innerHTML = ''; 
                     
@@ -244,7 +242,6 @@
                     });
 
                 } else {
-                    // Show No Group View
                     document.getElementById('no-group-view').style.display = 'block';
                     document.getElementById('has-group-view').style.display = 'none';
                     document.getElementById('group-id-badge').style.display = 'none';
@@ -254,14 +251,17 @@
             }
         }
 
-        // 3. Create Group Logic
+        // 3. Create Group Logic (Authenticated)
         async function createGroup() {
             if(!confirm("Create a new group? You will be the LEADER.")) return;
             
             try {
                 const res = await fetch(`${API_BASE}/create-group`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
                     body: JSON.stringify({ leader_id: user.id, batch: user.batch })
                 });
                 const data = await res.json();
@@ -275,7 +275,7 @@
             } catch(e) { console.error(e); }
         }
 
-        // 4. Join Group Logic
+        // 4. Join Group Logic (Authenticated)
         async function joinGroup() {
             const code = prompt("Enter the Group Code (e.g. G-9281):");
             if(!code) return;
@@ -283,7 +283,10 @@
             try {
                 const res = await fetch(`${API_BASE}/join-group`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
                     body: JSON.stringify({ user_id: user.id, group_code: code })
                 });
                 const data = await res.json();
@@ -303,26 +306,25 @@
                 alert(`Group Code: ${currentGroupCode}\n\nShare this code with your friends so they can join!`);
             }
         }
-function lockGroup() {
-    // Count the number of rows in the table body
-    const memberCount = document.querySelectorAll('#membersTable tbody tr').length;
-    
-    if (memberCount < 1) {
-        alert("You cannot apply with an empty group!");
-        return;
-    }
 
-    if(confirm(`⚠️ You are about to apply with ${memberCount} member(s).\n\nAre you sure you want to proceed?`)) {
-        window.location.href = 'application.html';
-    }
-}
+        function lockGroup() {
+            const memberCount = document.querySelectorAll('#membersTable tbody tr').length;
+            if (memberCount < 1) {
+                alert("You cannot apply with an empty group!");
+                return;
+            }
 
-        function handleLogout() {
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
+            if(confirm(`⚠️ You are about to apply with ${memberCount} member(s).\n\nAre you sure you want to proceed?`)) {
+                window.location.href = 'application.html';
+            }
         }
 
-        // Run on Load
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html'; 
+        }
+
         init();
     </script>
 </body>

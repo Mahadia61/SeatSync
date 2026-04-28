@@ -123,40 +123,55 @@
         </a>
     </div>
 
-    <script>
-        async function adminLogin() {
-            const id = document.getElementById('admin_id').value;
-            const pass = document.getElementById('admin_pass').value;
-            const errorMsg = document.getElementById('error-message');
-            
-            errorMsg.style.display = 'none';
+<script>
+    // 1. Centralized API Base
+    const API_BASE = 'http://localhost:5000/api';
 
-            if(!id || !pass) {
-                errorMsg.innerText = "Please fill in all fields.";
-                errorMsg.style.display = 'block';
-                return;
-            }
+    async function adminLogin() {
+        const id = document.getElementById('admin_id').value;
+        const pass = document.getElementById('admin_pass').value;
+        const errorMsg = document.getElementById('error-message');
+        
+        errorMsg.style.display = 'none';
 
-            try {
-                const res = await fetch('http://localhost:5000/api/admin/login', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ university_id: id, password: pass })
-                });
-                const data = await res.json();
-                
-                if(data.success) {
-                    localStorage.setItem('admin', JSON.stringify(data.user));
-                    window.location.href = 'admindashboard.html'; 
-                } else {
-                    errorMsg.innerText = data.message;
-                    errorMsg.style.display = 'block';
-                }
-            } catch (err) {
-                errorMsg.innerText = "Connection error.";
-                errorMsg.style.display = 'block';
-            }
+        if(!id || !pass) {
+            errorMsg.innerText = "Please enter both credentials";
+            errorMsg.style.display = 'block';
+            return;
         }
-    </script>
+
+        try {
+            // 2. Updated to use API_BASE and template literal
+            const response = await fetch(`${API_BASE}/admin/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ university_id: id, password: pass })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Store admin-specific token and info
+                localStorage.setItem('adminToken', data.token);
+                localStorage.setItem('admin', JSON.stringify(data.user));
+                
+                // Redirect to admin dashboard
+                window.location.href = 'admindashboard.html'; 
+            } else {
+                errorMsg.innerText = data.message || "Invalid Admin Credentials";
+                errorMsg.style.display = 'block';
+            }
+        } catch (error) {
+            console.error("Admin Login Error:", error);
+            errorMsg.innerText = "Server error! Make sure the backend is running.";
+            errorMsg.style.display = 'block';
+        }
+    }
+
+    // Allow login with Enter key
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') adminLogin();
+    });
+</script>
 </body>
 </html>

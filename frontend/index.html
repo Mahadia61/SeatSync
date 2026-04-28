@@ -39,7 +39,7 @@
         .hero { position: relative; padding: 2rem 5% 5rem 5%; display: flex; align-items: center; justify-content: space-between; min-height: 70vh; z-index: 1; }
 
         .hero-content { max-width: 600px; }
-        .hero-content h1 { font-size: 3.8rem; line-height: 1.1;margin-top: 0; margin-bottom: 1rem; color: var(--primary-teal); font-weight: 800; }
+        .hero-content h1 { font-size: 3.8rem; line-height: 1.1; margin-top: 0; margin-bottom: 1rem; color: var(--primary-teal); font-weight: 800; }
         .hero-content p { font-size: 1.15rem; margin-bottom: 2.5rem; color: #4a5568; }
 
         .btn-main { padding: 1rem 2.5rem; border-radius: 10px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; display: inline-block; }
@@ -125,20 +125,20 @@
     </footer>
 
     <script>
-        // FUNCTION TO FETCH LIVE VACANCIES FROM BACKEND
+        const API_BASE = 'http://localhost:5000/api';
         async function fetchLiveStats() {
             try {
-                // Fetch room data from backend API
-                const res = await fetch('http://localhost:5000/api/rooms');
-                const rooms = await res.json();
+                // Public route doesn't require a token yet
+                const res = await fetch(`${API_BASE}/rooms`);
+                if (!res.ok) throw new Error("Backend unavailable");
                 
-                // Calculate actual vacancy from the rooms table
+                const rooms = await res.json();
                 const totalVacancy = rooms.reduce((acc, room) => acc + (room.capacity - room.current_occupancy), 0);
                 document.getElementById('live-vacancy').innerText = totalVacancy;
                 
-                
             } catch (e) { 
-                document.getElementById('live-vacancy').innerText = "50"; 
+                console.error("Stats fetch error:", e);
+                document.getElementById('live-vacancy').innerText = "50"; // Fallback value
             }
         }
         fetchLiveStats();

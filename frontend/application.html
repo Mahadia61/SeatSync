@@ -42,6 +42,7 @@
         
         /* Submit Button */
         .submit-btn { background-color: var(--theme-color); color: white; padding: 15px 40px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; float: right; }
+        .submit-btn:hover { background-color: #236363; }
         .submit-btn:disabled { background-color: #ccc; cursor: not-allowed; }
     </style>
 </head>
@@ -52,7 +53,7 @@
     <nav>
         <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
         <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
-        <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
+        <a href="application.html" class="menu-link active"><i class="fa-solid fa-file-pen"></i> Application</a>
         <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
         <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
     </nav>
@@ -115,21 +116,29 @@
 
     <script>
         const API_BASE = 'http://localhost:5000/api';
+        
+        // 1. JWT Security Guard
+        const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
-        let currentGroupId = null;
 
-        if (!user) window.location.href = 'index.html';
-
-        // 1. Initialize Page
-        async function init() {
-            await loadGroupInfo();
-            await loadRooms(); 
+        if (!token || !user) {
+            window.location.href = 'login.html';
         }
 
-        // 2. Fetch Group Members
+        let currentGroupId = null;
+
+        // 2. Initialize Page
+        async function init() {
+            await loadGroupInfo();
+            // loadRooms is now called inside loadGroupInfo to get accurate memberCount
+        }
+
+        // 3. Fetch Group Members (Authenticated)
         async function loadGroupInfo() {
             try {
-                const res = await fetch(`${API_BASE}/my-group/${user.id}`);
+                const res = await fetch(`${API_BASE}/my-group/${user.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
                 const data = await res.json();
 
                 if (!data.hasGroup) {
@@ -142,7 +151,6 @@
                 const container = document.getElementById('members-container');
                 container.innerHTML = ''; 
 
-                // Loop through members
                 data.members.forEach(member => {
                     const row = `
                         <div class="data-entry-row">
@@ -163,40 +171,43 @@
                     `;
                     container.innerHTML += row;
                 });
-            } catch (err) { console.error(err); }
+
+                // Now load rooms based on the member count
+                await loadRooms(data.members.length);
+
+            } catch (err) { console.error("Group Load Error:", err); }
         }
 
-        // 3. NEW FUNCTION: Fetch Rooms from Database
-        async function loadRooms() {
-    try {
+        // 4. Fetch Rooms (Authenticated)
+        async function loadRooms(memberCount) {
+            try {
+                const res = await fetch(`${API_BASE}/rooms?vacancy=${memberCount}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const rooms = await res.json();
+                
+                const selects = ['pref_1', 'pref_2', 'pref_3', 'pref_4'];
+                selects.forEach(id => {
+                    const dropdown = document.getElementById(id);
+                    dropdown.innerHTML = '<option value="" disabled selected>Select Room</option>';
+                    
+                    if (rooms.length === 0) {
+                        dropdown.innerHTML = '<option value="" disabled>No exact-match rooms available</option>';
+                    }
 
-        const memberCount = document.querySelectorAll('input[id^="cgpa_"]').length;
-        
-        const res = await fetch(`${API_BASE}/rooms?vacancy=${memberCount}`);
-        const rooms = await res.json();
-        
-        const selects = ['pref_1', 'pref_2', 'pref_3', 'pref_4'];
-        selects.forEach(id => {
-            const dropdown = document.getElementById(id);
-            dropdown.innerHTML = '<option value="" disabled selected>Select Room</option>';
-            
-            if (rooms.length === 0) {
-                dropdown.innerHTML = '<option value="" disabled>No exact-match rooms available</option>';
+                    rooms.forEach(room => {
+                        const option = document.createElement('option');
+                        option.value = room.room_number;
+                        option.text = `Room ${room.room_number} (${room.capacity - room.current_occupancy} Seats Vacant)`;
+                        dropdown.appendChild(option);
+                    });
+                });
+            } catch (e) { 
+                console.error("Error loading rooms:", e); 
             }
+        }
 
-            rooms.forEach(room => {
-                const option = document.createElement('option');
-                option.value = room.room_number;
-                option.text = `Room ${room.room_number} (${room.capacity - room.current_occupancy} Seats Vacant)`;
-                dropdown.appendChild(option);
-            });
-        });
-    } catch (e) { 
-        console.error("Error loading rooms:", e); 
-    }
-}
-
-        // 4. Submit Logic
+        // 5. Submit Logic (Authenticated)
         async function submitApplication() {
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
@@ -204,7 +215,6 @@
 
             const formData = new FormData();
             formData.append('group_id', currentGroupId);
-            // Append 4 preferences
             formData.append('pref_1', document.getElementById('pref_1').value);
             formData.append('pref_2', document.getElementById('pref_2').value);
             formData.append('pref_3', document.getElementById('pref_3').value);
@@ -226,6 +236,7 @@
             try {
                 const response = await fetch(`${API_BASE}/apply`, {
                     method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }, // Token needed even for FormData
                     body: formData 
                 });
 
@@ -240,13 +251,18 @@
                     btn.innerText = "Submit Application";
                 }
             } catch (error) {
-                console.error(error);
+                console.error("Submission Error:", error);
                 alert("Server Error");
                 btn.disabled = false;
+                btn.innerText = "Submit Application";
             }
         }
 
-        function handleLogout() { localStorage.removeItem('user'); window.location.href = 'index.html'; }
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html'; 
+        }
 
         init();
     </script>

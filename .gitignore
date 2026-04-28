@@ -8,5 +8,4 @@ uploads/
 .DS_Store
 Thumbs.db
 
-# OPTIONAL: Ignore database config if you don't want to share your password
-# backend/db.js
+.env/

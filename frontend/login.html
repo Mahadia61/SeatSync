@@ -109,37 +109,47 @@
     </div>
 
     <script>
-        async function handleLogin() {
-            const id = document.getElementById('student_id').value;
-            const pass = document.getElementById('password').value;
-            const errorMsg = document.getElementById('error-message');
-            errorMsg.style.display = 'none';
+    // 1. Centralized API Base
+    const API_BASE = 'http://localhost:5000/api';
 
-            if(!id || !pass) {
-                alert("Please fill in all fields");
-                return;
-            }
+    async function handleLogin() {
+        const id = document.getElementById('student_id').value;
+        const pass = document.getElementById('password').value;
+        const errorMsg = document.getElementById('error-message');
+        errorMsg.style.display = 'none';
 
-            try {
-                const response = await fetch('http://localhost:5000/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ university_id: id, password: pass })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = 'dashboard.html'; 
-                } else {
-                    errorMsg.innerText = data.message || "Login Failed";
-                    errorMsg.style.display = 'block';
-                }
-            } catch (error) {
-                alert("Server error! Is the backend running?");
-            }
+        if (!id || !pass) {
+            alert("Please fill in all fields");
+            return;
         }
-    </script>
+
+        try {
+            // 2. Used template literal for better integration
+            const response = await fetch(`${API_BASE}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ university_id: id, password: pass })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                localStorage.setItem('token', data.token); 
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = 'dashboard.html'; 
+            } else {
+                errorMsg.innerText = data.message || "Login Failed";
+                errorMsg.style.display = 'block';
+            }
+        } catch (error) {
+            console.error("Login Error:", error);
+            alert("Server error! Is the backend running?");
+        }
+    }
+
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+</script>
 </body>
 </html>

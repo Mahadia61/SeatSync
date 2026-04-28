@@ -53,7 +53,7 @@
         <a href="dashboard.html" class="menu-link"><i class="fa-solid fa-house"></i> Dashboard</a>
         <a href="group.html" class="menu-link"><i class="fa-solid fa-users"></i> My Group</a>
         <a href="application.html" class="menu-link"><i class="fa-solid fa-file-pen"></i> Application</a>
-        <a href="rooms.html" class="menu-link"><i class="fa-solid fa-bed"></i> Room Status</a>
+        <a href="rooms.html" class="menu-link active"><i class="fa-solid fa-bed"></i> Room Status</a>
         <a href="profile.html" class="menu-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
     </nav>
     <a href="#" onclick="handleLogout()" class="menu-link" style="margin-top: auto;">
@@ -69,14 +69,35 @@
     </main>
 
     <script>
-        // 1. Fetch Room Data from Backend
+        // 1. JWT Security Guard
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        }
+
+        // 2. Centralized API Base
+        const API_BASE = 'http://localhost:5000/api';
+
+        // 3. Fetch Room Data from Backend (Authenticated)
         async function loadRooms() {
             try {
-                const response = await fetch('http://localhost:5000/api/rooms');
+                // Updated to use API_BASE constant
+                const response = await fetch(`${API_BASE}/rooms`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
                 const rooms = await response.json();
                 
                 const container = document.getElementById('rooms-container');
                 container.innerHTML = ''; 
+
+                if (rooms.length === 0) {
+                    container.innerHTML = "<p>No rooms found.</p>";
+                    return;
+                }
 
                 rooms.forEach(room => {
                     const isFull = room.current_occupancy >= room.capacity;
@@ -112,10 +133,13 @@
             }
         }
 
+        // 4. Logout Function
         function handleLogout() {
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
+            localStorage.clear(); // Wipes all session data for safety
+            window.location.href = 'index.html'; 
         }
+
+        // Initialize
         loadRooms();
     </script>
 </body>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Rooms | SeatSync</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -14,131 +15,58 @@
             --text-main: #0f172a;
         }
         
-        body { 
-            display: flex; 
-            font-family: 'Poppins', sans-serif; 
-            background: var(--admin-bg); 
-            min-height: 100vh; 
-            margin: 0; 
-            font-size: 18px; 
-        }
+        body { display: flex; font-family: 'Poppins', sans-serif; background: var(--admin-bg); min-height: 100vh; margin: 0; font-size: 18px; }
+        
         .sidebar { 
-            width: 280px; 
-            background: var(--sidebar-dark); 
-            color: white; 
-            padding: 30px; 
-            display: flex; 
-            flex-direction: column; 
-            position: fixed; 
-            height: 100vh; 
-            box-sizing: border-box; 
-            z-index: 100;
+            width: 280px; background: var(--sidebar-dark); color: white; padding: 30px; 
+            display: flex; flex-direction: column; position: fixed; height: 100vh; 
+            box-sizing: border-box; z-index: 100;
         }
         .sidebar h2 { font-size: 26px; color: var(--accent-blue); font-weight: 800; margin-bottom: 40px; }
+        .menu { display: flex; flex-direction: column; height: 100%; }
         .menu a { 
-            display: block; 
-            color: #94a3b8; 
-            text-decoration: none; 
-            padding: 15px; 
-            margin-bottom: 8px; 
-            border-radius: 8px; 
-            font-size: 18px;
-            font-weight: 500;
-            transition: 0.3s;
+            display: block; color: #94a3b8; text-decoration: none; padding: 15px; 
+            margin-bottom: 8px; border-radius: 8px; font-size: 18px; font-weight: 500; transition: 0.3s;
         }
         .menu a:hover, .menu a.active { background: #334155; color: white; }
-        .content { 
-            flex: 1; 
-            padding: 20px 60px 40px 80px; 
-            margin-left: 280px; 
-        }
-        h1 { 
-            font-size: 52px; 
-            font-weight: 800; 
-            color: var(--text-main);
-            margin: 0 0 40px 0; 
-        }
+        
+        .content { flex: 1; padding: 20px 60px 40px 80px; margin-left: 280px; }
+        h1 { font-size: 52px; font-weight: 800; color: var(--text-main); margin: 0 0 40px 0; }
+
         .add-room-card { 
-            background: white; 
-            padding: 40px; 
-            border-radius: 15px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
-            margin-bottom: 50px; 
-            display: flex; 
-            gap: 30px; 
-            align-items: flex-end; 
-            flex-wrap: wrap; 
+            background: white; padding: 40px; border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 50px; 
+            display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap; 
         }
 
         .form-group { flex: 1; min-width: 200px; }
-        .form-group label { 
-            display: block; 
-            font-size: 16px; 
-            font-weight: 700; 
-            color: #334155; 
-            margin-bottom: 12px; 
-        }
+        .form-group label { display: block; font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 12px; }
         .form-group input { 
-            width: 100%; 
-            padding: 16px; 
-            border: 2px solid #e2e8f0; 
-            border-radius: 10px; 
-            font-size: 18px; 
-            box-sizing: border-box; 
-            transition: 0.3s;
+            width: 100%; padding: 16px; border: 2px solid #e2e8f0; border-radius: 10px; 
+            font-size: 18px; box-sizing: border-box; transition: 0.3s;
         }
-        .form-group input:focus {
-            border-color: var(--accent-blue);
-            outline: none;
-        }
+        .form-group input:focus { border-color: var(--accent-blue); outline: none; }
         
         .btn-add { 
-            background: var(--theme-dark-teal); 
-            color: white; 
-            border: none; 
-            padding: 0 40px; 
-            border-radius: 12px; 
-            cursor: pointer; 
-            height: 60px; 
-            font-weight: 700; 
-            font-size: 18px;
-            transition: 0.3s;
-            box-shadow: 0 4px 12px rgba(19, 78, 74, 0.2);
+            background: var(--theme-dark-teal); color: white; border: none; padding: 0 40px; 
+            border-radius: 12px; cursor: pointer; height: 60px; font-weight: 700; font-size: 18px;
+            transition: 0.3s; box-shadow: 0 4px 12px rgba(19, 78, 74, 0.2);
         }
-        .btn-add:hover { 
-            background: #0f172a; 
-            transform: translateY(-2px); 
-        }
+        .btn-add:hover { background: #0f172a; transform: translateY(-2px); }
+
         .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 35px; }
         .room-card { 
-            background: white; 
-            padding: 30px; 
-            border-radius: 15px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
-            border-top: 6px solid var(--theme-dark-teal); 
-            transition: 0.3s;
+            background: white; padding: 30px; border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 6px solid var(--theme-dark-teal); transition: 0.3s;
         }
-        .room-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
-        }
-        .room-card h3 { 
-            margin: 0 0 20px 0; 
-            color: var(--theme-dark-teal); 
-            font-size: 26px; 
-            font-weight: 800;
-            border-bottom: 2px solid #f1f5f9; 
-            padding-bottom: 15px; 
-        }
+        .room-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+        .room-card h3 { margin: 0 0 20px 0; color: var(--theme-dark-teal); font-size: 26px; font-weight: 800; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
         
-        .room-info { 
-            margin: 15px 0; 
-            font-size: 17px; 
-            color: #475569; 
-            display: flex;
-            justify-content: space-between;
-        }
+        .room-info { margin: 15px 0; font-size: 17px; color: #475569; display: flex; justify-content: space-between; }
         .room-info b { color: var(--text-main); font-weight: 700; }
+        .status-tag { font-size: 14px; padding: 4px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; }
+        .status-available { background: #dcfce7; color: #166534; }
+        .status-full { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body>
@@ -147,7 +75,7 @@
         <nav class="menu">
             <a href="admindashboard.html"><i class="fa-solid fa-list-check"></i> Applications</a>
             <a href="#" class="active"><i class="fa-solid fa-bed"></i> Manage Rooms</a>
-            <a href="adminlogin.html" style="margin-top: auto;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+            <a href="#" onclick="handleLogout()" style="margin-top: auto;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
         </nav>
     </div>
 
@@ -156,15 +84,15 @@
         <div class="add-room-card">
             <div class="form-group">
                 <label>Room No</label>
-                <input type="text" id="new_room_no">
+                <input type="text" id="new_room_no" placeholder="e.g. 101">
             </div>
             <div class="form-group">
                 <label>Floor</label>
-                <input type="number" id="new_floor" >
+                <input type="number" id="new_floor" placeholder="e.g. 1">
             </div>
             <div class="form-group">
                 <label>Capacity</label>
-                <input type="number" id="new_capacity">
+                <input type="number" id="new_capacity" placeholder="e.g. 4">
             </div>
             <button class="btn-add" onclick="addNewRoom()">
                 <i class="fa-solid fa-plus"></i> Add Room
@@ -176,65 +104,96 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000/api';
+    const API_BASE = 'http://localhost:5000/api';
 
-        async function addNewRoom() {
-            const roomNo = document.getElementById('new_room_no').value;
-            const floor = document.getElementById('new_floor').value;
-            const cap = document.getElementById('new_capacity').value;
+    // 1. JWT Security Guard for Admins
+    const adminToken = localStorage.getItem('adminToken');
+    const admin = JSON.parse(localStorage.getItem('admin'));
 
-            if(!roomNo || !floor || !cap) {
-                alert("Please fill all fields");
+    if (!adminToken || !admin || admin.role !== 'admin') {
+        localStorage.clear();
+        window.location.href = 'adminlogin.html';
+    }
+
+    // 2. Add New Room
+    async function addNewRoom() {
+        const roomNo = document.getElementById('new_room_no').value;
+        const floor = document.getElementById('new_floor').value;
+        const cap = document.getElementById('new_capacity').value;
+
+        if(!roomNo || !floor || !cap) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/admin/add-room`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${adminToken}` 
+                },
+                body: JSON.stringify({ room_number: roomNo, floor: floor, capacity: cap })
+            });
+
+            const data = await res.json();
+            if(data.success) { 
+                alert("🎉 Success: Room Added!"); 
+                document.getElementById('new_room_no').value = '';
+                document.getElementById('new_floor').value = '';
+                document.getElementById('new_capacity').value = '';
+                loadRooms(); 
+            } else {
+                alert("Error: " + (data.message || "Could not add room"));
+            }
+        } catch (err) {
+            alert("Server Connection Error");
+        }
+    }
+
+    // 3. Load Rooms 
+    async function loadRooms() {
+        try {
+            const res = await fetch(`${API_BASE}/rooms`);
+            const rooms = await res.json();
+            const container = document.getElementById('roomGrid');
+            container.innerHTML = '';
+            
+            if(rooms.length === 0) {
+                container.innerHTML = '<p style="font-size: 18px; color: #64748b;">No rooms found in database.</p>';
                 return;
             }
 
-            try {
-                const res = await fetch(`${API_BASE}/admin/add-room`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ room_number: roomNo, floor: floor, capacity: cap })
-                });
+            rooms.forEach(room => {
+                const occupancy = room.current_occupancy || 0;
+                const statusClass = occupancy >= room.capacity ? 'status-full' : 'status-available';
+                const statusLabel = occupancy >= room.capacity ? 'Full' : 'Available';
 
-                const data = await res.json();
-                if(data.success) { 
-                    alert("🎉 Success: Room Added!"); 
-                    document.getElementById('new_room_no').value = '';
-                    document.getElementById('new_floor').value = '';
-                    document.getElementById('new_capacity').value = '';
-                    loadRooms(); 
-                }
-            } catch (err) {
-                alert("Server Connection Error");
-            }
-        }
-
-        async function loadRooms() {
-            try {
-                const res = await fetch(`${API_BASE}/rooms`);
-                const rooms = await res.json();
-                const container = document.getElementById('roomGrid');
-                container.innerHTML = '';
-                
-                if(rooms.length === 0) {
-                    container.innerHTML = '<p style="font-size: 18px; color: #64748b;">No rooms found in database.</p>';
-                    return;
-                }
-
-                rooms.forEach(room => {
-                    container.innerHTML += `
-                        <div class="room-card">
+                container.innerHTML += `
+                    <div class="room-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                             <h3>Room ${room.room_number}</h3>
-                            <div class="room-info"><span>Floor</span> <b>${room.floor}</b></div>
-                            <div class="room-info"><span>Total Capacity</span> <b>${room.capacity}</b></div>
-                            <div class="room-info"><span>Occupied Status</span> <b>${room.current_occupancy || 0} / ${room.capacity}</b></div>
-                        </div>`;
-                });
-            } catch (err) {
-                console.error("Failed to load rooms:", err);
-                document.getElementById('roomGrid').innerHTML = '<p style="color:red;">Error connecting to server.</p>';
-            }
+                            <span class="status-tag ${statusClass}">${statusLabel}</span>
+                        </div>
+                        <div class="room-info"><span>Floor</span> <b>${room.floor}</b></div>
+                        <div class="room-info"><span>Total Capacity</span> <b>${room.capacity}</b></div>
+                        <div class="room-info"><span>Occupied Status</span> <b>${occupancy} / ${room.capacity}</b></div>
+                    </div>`;
+            });
+        } catch (err) {
+            console.error("Failed to load rooms:", err);
+            document.getElementById('roomGrid').innerHTML = '<p style="color:red;">Error connecting to server.</p>';
         }
-        loadRooms();
+    }
+
+    // 4. Admin Logout Function
+    function handleLogout() {
+        localStorage.clear(); 
+        window.location.href = 'adminlogin.html';
+    }
+
+    // Initialize
+    loadRooms();
     </script>
 </body>
 </html>

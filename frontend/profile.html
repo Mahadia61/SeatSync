@@ -32,7 +32,9 @@
         .full-width { grid-column: span 2; }
         .label { display: block; font-weight: 600; font-size: 13px; color: #4a5568; margin-bottom: 8px; }
         .input-field { width: 100%; padding: 12px; background-color: var(--input-bg); border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; }
+        .input-field:disabled, .input-field[readonly] { cursor: not-allowed; opacity: 0.8; border-color: #cbd5e0; }
         .btn-primary { width: 100%; padding: 14px; background-color: var(--theme-color); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-primary:hover { background-color: #144a4a; }
     </style>
 </head>
 <body>
@@ -43,7 +45,7 @@
 
     <main class="main-content">
         <div class="profile-container">
-            <div class="section-title"><i class="fa-solid fa-user"></i> Personal Information (Locked)</div>
+            <div class="section-title"><i class="fa-solid fa-user-lock"></i> Personal Information (Locked)</div>
             <div class="form-grid">
                 <div class="form-group full-width">
                     <label class="label">Full Name</label>
@@ -65,7 +67,7 @@
         </div>
 
         <div class="profile-container">
-            <div class="section-title"><i class="fa-solid fa-lock"></i> Change Password</div>
+            <div class="section-title"><i class="fa-solid fa-key"></i> Change Password</div>
             <div class="form-grid">
                 <div class="form-group full-width">
                     <label class="label">Current Password</label>
@@ -73,7 +75,7 @@
                 </div>
                 <div class="form-group">
                     <label class="label">New Password</label>
-                    <input type="password" id="new_pass" class="input-field" placeholder="At least 6 characters">
+                    <input type="password" id="new_pass" class="input-field" placeholder="Enter new password">
                 </div>
                 <div class="form-group">
                     <label class="label">Confirm New Password</label>
@@ -85,5 +87,107 @@
             </div>
         </div>
     </main>
-    </body>
+
+    <script>
+        // 1. Centralized API Base
+        const API_BASE = 'http://localhost:5000/api';
+
+        // 2. JWT Security Guard
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!token || !user) {
+            window.location.href = 'login.html';
+        } else if (user.role === 'admin') {
+            window.location.href = 'admindashboard.html';
+        }
+
+        // 3. Sidebar Navigation Setup
+        const nav = document.getElementById('dynamic-nav');
+        const menuItems = [
+            { name: 'Dashboard', icon: 'fa-house', link: 'dashboard.html' },
+            { name: 'My Group', icon: 'fa-users', link: 'group.html' },
+            { name: 'Application', icon: 'fa-file-signature', link: 'application.html' },
+            { name: 'Room Status', icon: 'fa-bed', link: 'rooms.html' },
+            { name: 'Profile', icon: 'fa-user', link: 'profile.html', active: true },
+            { name: 'Logout', icon: 'fa-right-from-bracket', link: 'login.html', logout: true }
+        ];
+
+        nav.innerHTML = menuItems.map(item => `
+            <a href="${item.link}" class="menu-link ${item.active ? 'active' : ''}" 
+               onclick="${item.logout ? 'handleLogout(event)' : ''}">
+                <i class="fa-solid ${item.icon}"></i> ${item.name}
+            </a>
+        `).join('');
+
+        // 4. Load User Data (Authenticated)
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/user/${user.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('full_name').value = data.full_name;
+                    document.getElementById('university_id').value = data.university_id;
+                    document.getElementById('batch').value = data.batch;
+                    document.getElementById('email').value = data.email;
+                }
+            } catch (error) {
+                console.error("Error loading user data:", error);
+            }
+        }
+
+        // 5. Change Password Function (Authenticated)
+        async function changePassword() {
+            const currentPassword = document.getElementById('current_pass').value;
+            const newPassword = document.getElementById('new_pass').value;
+            const confirmPassword = document.getElementById('confirm_new_pass').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert("Please fill in all password fields.");
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert("New passwords do not match!");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/user/update-password/${user.id}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert("Success! Your password has been updated.");
+                    document.getElementById('current_pass').value = '';
+                    document.getElementById('new_pass').value = '';
+                    document.getElementById('confirm_new_pass').value = '';
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                alert("Network error. Please check your server.");
+            }
+        }
+
+        // 6. Logout Function
+        function handleLogout(event) {
+            if(event) event.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html'; 
+        }
+
+        window.onload = loadProfile;
+    </script>
+</body>
 </html>

@@ -77,76 +77,97 @@
     </main>
 
     <script>
-        const user = JSON.parse(localStorage.getItem('user'));
-        if (!user) window.location.href = 'index.html';
+    // 1. Centralized API Base
+    const API_BASE = 'http://localhost:5000/api';
 
+    // 2. Initialize Data & Security Guard
+    const token = localStorage.getItem('token'); 
+    const user = JSON.parse(localStorage.getItem('user'));
+
+    if (!token || !user) {
+        window.location.href = 'login.html';
+    } else if (user.role === 'admin') {
+        window.location.href = 'admindashboard.html'; 
+    }
+
+    // 3. Personalize UI
+    if (user) {
         document.getElementById('welcome-msg').innerText = `Welcome, ${user.full_name}!`;
+    }
 
-        async function checkStatus() {
-            try {
-                const res = await fetch(`http://localhost:5000/api/student/status/${user.id}`);
-                const data = await res.json();
-                
-                const appCard = document.getElementById('application-card');
+    // 4. Authenticated Status Check
+    async function checkStatus() {
+        try {
+            // Using API_BASE constant
+            const res = await fetch(`${API_BASE}/student/status/${user.id}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}` 
+                }
+            });
+            const data = await res.json();
+            
+            const appCard = document.getElementById('application-card');
 
-                if (data.status === 'approved') {
-                    appCard.onclick = null; 
-                    appCard.style.background = "#C6F6D5"; 
-                    appCard.style.border = "2px solid #38A169";
-                    appCard.innerHTML = `
-                        <i class="fa-solid fa-check-circle card-icon" style="color: #38A169;"></i>
-                        <div class="card-title" style="color: #2F855A;">Allocated!</div>
-                        <div class="card-desc" style="color: #2F855A; font-weight:bold;">
-                            You are assigned to Room ${data.room}
-                        </div>
-                    `;
-                } 
-                else if (data.status === 'verified') {
-                    appCard.onclick = null;
-                    appCard.style.background = "#EBF8FF"; 
-                    appCard.style.border = "2px solid #3182ce";
-                    appCard.innerHTML = `
-                        <i class="fa-solid fa-file-circle-check card-icon" style="color: #3182ce;"></i>
-                        <div class="card-title" style="color: #2c5282;">Documents Verified</div>
-                        <div class="card-desc" style="color: #2c5282;">
-                            Admin has verified your CGPA. Waiting for the final allocation run.
-                        </div>
-                    `;
-                }
-                else if (data.status === 'pending') {
-                    appCard.onclick = null;
-                    appCard.style.background = "#FEFCBF"; 
-                    appCard.style.border = "2px solid #D69E2E";
-                    appCard.innerHTML = `
-                        <i class="fa-solid fa-clock card-icon" style="color: #D69E2E;"></i>
-                        <div class="card-title" style="color: #744210;">Pending</div>
-                        <div class="card-desc" style="color: #744210;">
-                            Waiting for Admin to verify your uploaded PDFs...
-                        </div>
-                    `;
-                }
-                else if (data.status === 'rejected') {
-                    appCard.style.background = "#FFF5F5"; 
-                    appCard.style.border = "2px solid #C53030";
-                    appCard.innerHTML = `
-                        <i class="fa-solid fa-circle-xmark card-icon" style="color: #C53030;"></i>
-                        <div class="card-title" style="color: #C53030;">Rejected</div>
-                        <div class="card-desc" style="color: #C53030;">
-                            Your documents were rejected. Please contact support or re-apply.
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error("Status Check Error:", error);
+            if (data.status === 'approved') {
+                appCard.onclick = null; 
+                appCard.style.background = "#C6F6D5"; 
+                appCard.style.border = "2px solid #38A169";
+                appCard.innerHTML = `
+                    <i class="fa-solid fa-check-circle card-icon" style="color: #38A169;"></i>
+                    <div class="card-title" style="color: #2F855A;">Allocated!</div>
+                    <div class="card-desc" style="color: #2F855A; font-weight:bold;">
+                        You are assigned to Room ${data.room}
+                    </div>
+                `;
+            } 
+            else if (data.status === 'verified') {
+                appCard.onclick = null;
+                appCard.style.background = "#EBF8FF"; 
+                appCard.style.border = "2px solid #3182ce";
+                appCard.innerHTML = `
+                    <i class="fa-solid fa-file-circle-check card-icon" style="color: #3182ce;"></i>
+                    <div class="card-title" style="color: #2c5282;">Documents Verified</div>
+                    <div class="card-desc" style="color: #2c5282;">
+                        Admin has verified your CGPA. Waiting for the final allocation run.
+                    </div>
+                `;
             }
+            else if (data.status === 'pending') {
+                appCard.onclick = null;
+                appCard.style.background = "#FEFCBF"; 
+                appCard.style.border = "2px solid #D69E2E";
+                appCard.innerHTML = `
+                    <i class="fa-solid fa-clock card-icon" style="color: #D69E2E;"></i>
+                    <div class="card-title" style="color: #744210;">Pending</div>
+                    <div class="card-desc" style="color: #744210;">
+                        Waiting for Admin to verify your uploaded PDFs...
+                    </div>
+                `;
+            }
+            else if (data.status === 'rejected') {
+                appCard.style.background = "#FFF5F5"; 
+                appCard.style.border = "2px solid #C53030";
+                appCard.innerHTML = `
+                    <i class="fa-solid fa-circle-xmark card-icon" style="color: #C53030;"></i>
+                    <div class="card-title" style="color: #C53030;">Rejected</div>
+                    <div class="card-desc" style="color: #C53030;">
+                        Your documents were rejected. Please contact support or re-apply.
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error("Status Check Error:", error);
         }
+    }
 
-        function handleLogout() {
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
-        }
+    // 5. Logout Logic
+    function handleLogout() {
+        localStorage.clear(); 
+        window.location.href = 'index.html'; 
+    }
 
-        checkStatus();
-    </script>
+    // Start check only if user exists
+    if (token && user) checkStatus();
+</script>
 </body>
 </html>
